@@ -1,64 +1,13 @@
 <!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#102b55">
-  <title>Info360 Pro | Information Finder</title>
-  <link rel="stylesheet" href="assets/style.css">
-</head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#102d59"><title>Info360 Pro | Team X-RAY</title><link rel="stylesheet" href="assets/style.css"></head>
 <body>
-  <div class="app-shell">
-    <aside class="sidebar" id="sidebar">
-      <div class="brand"><div class="brand-mark">i</div><div><b>Info360 <span>Pro</span></b><small>INFORMATION HUB</small></div></div>
-      <div class="nav-label">WORKSPACE</div>
-      <nav id="navigation">
-        <button class="nav-item active" data-view="dashboard"><span>▦</span> Dashboard</button>
-        <button class="nav-item" data-view="all"><span>⌕</span> All Information</button>
-        <button class="nav-item" data-view="models"><span>▤</span> Model Finder</button>
-        <button class="nav-item" data-view="warranty"><span>◷</span> Warranty Finder</button>
-        <button class="nav-item" data-view="centers"><span>⌖</span> Service Centers</button>
-        <button class="nav-item" data-view="shops"><span>⌂</span> Shop Address</button>
-        <button class="nav-item" data-view="charges"><span>৳</span> Service Charge</button>
-        <button class="nav-item" data-view="problems"><span>⚙</span> Sirius Problems</button>
-        <button class="nav-item" data-view="codes"><span>▣</span> Shop Codes</button>
-      </nav>
-      <div class="sidebar-foot"><span class="live-dot"></span> Local database loaded <small>Info360 Pro · v1.0</small></div>
-    </aside>
-    <main class="main">
-      <header class="topbar">
-        <button class="mobile-menu" id="menuBtn" aria-label="Open menu">☰</button>
-        <div><div class="crumb">WORKSPACE <span>/</span> <b id="crumbTitle">Dashboard</b></div><div class="page-heading" id="pageHeading">Good day! <span>Welcome to Info360 Pro.</span></div></div>
-        <div class="top-actions"><span class="status-pill"><i></i> Database Ready</span><button class="lang-btn" id="langBtn">বাংলা</button></div>
-      </header>
-      <section class="content">
-        <div id="dashboardView">
-          <div class="hero">
-            <div><div class="eyebrow">YOUR SMART WORKSPACE</div><h1>Find information.<br><em>Get work done faster.</em></h1><p>Search models, warranty, service centers, shop locations and more — all in one place.</p>
-              <div class="hero-search-wrap"><div class="hero-search"><span>⌕</span><input id="globalSearch" placeholder="Search model, shop code, service center, problem..." autocomplete="off"><kbd>ENTER</kbd></div><div id="globalSuggestions" class="suggestions hidden"></div></div>
-            </div><div class="hero-art"><div class="orb orb1"></div><div class="orb orb2"></div><div class="glass-card"><div class="glass-icon">⌕</div><b>One search.<br>All answers.</b><small>Fast · Simple · Organized</small><div class="mini-bars"><i></i><i></i><i></i><i></i><i></i></div></div></div>
-          </div>
-          <div class="section-head"><div><h2>Quick access</h2><p>Choose a section to find what you need.</p></div><span class="muted">INFO360 PRO</span></div>
-          <div class="quick-grid">
-            <button class="quick-card blue" data-view="models"><span class="quick-icon">▤</span><b>Model Finder</b><small>Search product models</small><strong id="modelCount">—</strong></button>
-            <button class="quick-card violet" data-view="warranty"><span class="quick-icon">◷</span><b>Warranty Finder</b><small>Check model warranty</small><strong id="warrantyCount">—</strong></button>
-            <button class="quick-card teal" data-view="centers"><span class="quick-icon">⌖</span><b>Service Centers</b><small>Find service locations</small><strong id="centerCount">—</strong></button>
-            <button class="quick-card orange" data-view="shops"><span class="quick-icon">⌂</span><b>Shop Address</b><small>Find shop by area or code</small><strong id="shopCount">—</strong></button>
-            <button class="quick-card pink" data-view="charges"><span class="quick-icon">৳</span><b>Service Charge</b><small>View service rates</small><strong id="chargeCount">—</strong></button>
-            <button class="quick-card green" data-view="problems"><span class="quick-icon">⚙</span><b>Sirius Problems</b><small>Search issue descriptions</small><strong id="problemCount">—</strong></button>
-          </div>
-          <div class="notice"><span>✦</span><div><b>Everything in one place</b><small>Use the search bar or open a section from the left menu. Results update instantly as you type.</small></div></div>
-        </div>
-        <div id="dataView" class="hidden">
-          <div class="toolbar"><div class="search-box-wrap"><div class="search-box"><span>⌕</span><input id="sectionSearch" placeholder="Type to search this section..."><button id="clearSearch" title="Clear">×</button></div><div id="sectionSuggestions" class="suggestions hidden"></div></div><span class="result-count" id="resultCount"></span></div><div id="modelDetails" class="model-details hidden"></div>
-          <div class="filter-row" id="filterRow"></div>
-          <div class="table-wrap"><table><thead id="tableHead"></thead><tbody id="tableBody"></tbody></table><div class="empty hidden" id="emptyState"><div>⌕</div><b>No matching information found</b><span>Try another keyword or clear your search.</span></div></div>
-          <div class="table-foot" id="tableFoot"></div>
-        </div>
-      </section>
-      <footer class="site-footer"><div class="footer-brand"><b>Info360 Pro</b><span>•</span><span>Internal information finder</span></div><div class="footer-copy">© 2026 Info360 Pro. Website design &amp; development by <strong>Team X-RAY</strong>. All rights reserved.</div><div class="foot-right">Data is loaded from the bundled database.</div></footer>
-    </main>
-  </div>
-  <script src="assets/app.js"></script>
-</body>
-</html>
+<header class="top"><a class="brand" href="#" data-nav="dashboard"><span class="brandmark">i</span><span><b>Info360 <em>Pro</em></b><small>INFORMATION HUB</small></span></a><nav id="nav"><button class="nav active" data-nav="dashboard">Overview</button><button class="nav" data-nav="models">Model Finder</button><button class="nav" data-nav="warranty">Warranty</button><button class="nav" data-nav="centers">Service Centers</button><button class="nav" data-nav="shops">Shop Address</button><button class="nav" data-nav="charges">Service Charge</button><button class="nav" data-nav="problems">Sirius Problems</button><button class="nav" data-nav="codes">Shop Codes</button><button class="nav" data-nav="all">All Information</button></nav><button class="menu" id="menu">☰</button></header>
+<main>
+<section id="home">
+<div class="hero"><div class="eyebrow">TEAM X-RAY PRESENTS · SMART INFORMATION WORKSPACE</div><h1>Find answers.<br><span>Get work done faster.</span></h1><p>Search product models, warranty details, service centers and more — all in one place.</p><div class="searchwrap"><input id="globalSearch" placeholder="Start typing a model, SKU, code or keyword..." autocomplete="off"><button id="searchBtn">Search ↗</button><div id="suggestions" class="suggestions hidden"></div></div><div class="hero-foot">Live model suggestions · Quick access · Easy warranty checking</div></div>
+<div class="section-title"><div><small>YOUR WORKSPACE</small><h2>Quick access</h2></div><span>Choose a tool to get started</span></div>
+<div class="tiles"><button class="tile tblue" data-nav="models"><i>⌕</i><b>Model Finder</b><small>Search model, SKU & product</small><strong id="modelCount">—</strong></button><button class="tile tviolet" data-nav="warranty"><i>◷</i><b>Warranty Finder</b><small>Find warranty information</small><strong id="warrantyCount">—</strong></button><button class="tile tgreen" data-nav="centers"><i>⌖</i><b>Service Centers</b><small>Find service locations</small><strong id="centerCount">—</strong></button><button class="tile torange" data-nav="shops"><i>⌂</i><b>Shop Address</b><small>Find shop by area or code</small><strong id="shopCount">—</strong></button><button class="tile tpink" data-nav="charges"><i>৳</i><b>Service Charge</b><small>View service rates</small><strong id="chargeCount">—</strong></button><button class="tile tcyan" data-nav="problems"><i>⚙</i><b>Sirius Problems</b><small>Search issue descriptions</small><strong id="problemCount">—</strong></button><button class="tile tgray" data-nav="codes"><i>▣</i><b>Shop Codes</b><small>Find shop code & address</small><strong id="codeCount">—</strong></button><button class="tile tnavy" data-nav="all"><i>✦</i><b>All Information</b><small>Search across all sections</small><strong>Explore database</strong></button></div>
+</section>
+<section id="workspace" class="hidden"><div class="crumb"><span>INFO360 PRO</span> / <b id="sectionName">Model Finder</b></div><div class="section-title"><div><small>INFORMATION SEARCH</small><h2 id="sectionTitle">Model Finder</h2></div><button class="back" id="back">← Dashboard</button></div><div class="toolbar"><div class="fieldsearch"><span>⌕</span><input id="sectionSearch" placeholder="Type at least 1 character to search..."><button id="clear">×</button></div><span id="count" class="count"></span></div><div id="filters" class="filters"></div><div id="modelPanel" class="modelpanel hidden"></div><div id="results" class="results"></div><div id="pagination"></div></section>
+</main>
+<footer><div><b>Info360 Pro</b><span> · Smart Information Hub</span></div><div>© 2026 Info360 Pro. Designed &amp; developed by <strong>TEAM X-RAY</strong>. All rights reserved.</div><small>Database information is provided for internal reference.</small></footer><script src="assets/app.js"></script></body></html>

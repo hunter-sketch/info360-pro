@@ -1,22 +1,23 @@
-# Info360 Pro — Website Starter (Step 3)
+# Info360 Pro – Version 2.0 | Team X-RAY
 
-A responsive, static website starter for GitHub Pages.
+A responsive static information finder for GitHub Pages.
 
-## Run locally
-Open `index.html` in a browser. For best results, use a local static server because the browser may block `fetch()` from a `file://` URL. You can use VS Code Live Server.
+## Deploy
+1. Extract this ZIP.
+2. Upload the contents of `Info360-Pro-Website/` to the root of your existing GitHub repository, replacing same-name files.
+3. Commit changes.
+4. GitHub Pages should publish from `main` branch and `/ (root)`.
 
-## Deploy to GitHub Pages
-1. Create a GitHub repository (for example `info360-pro`).
-2. Upload the contents of this folder to the repository root (not the outer ZIP folder).
-3. In GitHub, open **Settings → Pages**.
-4. Select **Deploy from a branch**, choose `main` and `/ (root)`, then Save.
-5. Wait for GitHub Pages to publish the site.
+## Included
+- Dashboard and quick access cards
+- Model search with live suggestions
+- Model detail panel and purchase-date warranty calculator when a duration is present in the selected record
+- Warranty, service center, shop address, service charge, Sirius problems, shop code and all-information sections
+- Responsive mobile and desktop layout
+- Team X-RAY copyright footer
+- Existing prepared database JSON preserved
 
-## Database updates
-Replace `data/database.json` with the updated prepared database, keeping the same structure, then commit and push to GitHub. The public site is static; edits in one browser do not automatically sync to other users.
+## Data notes
+This is a static public GitHub Pages website. Anyone with the public URL can view its bundled JSON data. Do not add employee personal numbers, private links, credentials, or confidential records to the public database. The warranty calculator only computes dates when a clear duration is available in the selected record; always verify the official warranty policy.
 
-## Public-data warning
-This deployable package includes only the public-candidate sheets. It intentionally excludes `Number` and `🔗Link` because they contain employee contact information and internal portal/network details. Review those records and obtain approval before any public release.
-
-## Current limitation
-This is the first working UI/database integration. Some source sheets have merged cells or nonstandard headers, so their values are preserved and displayed in a general searchable table. The next refinement should add tailored filters and polished field mapping for each section.
+Copyright © 2026 Info360 Pro. Designed & developed by Team X-RAY.
