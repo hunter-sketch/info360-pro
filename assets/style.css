@@ -27,3 +27,75 @@
 .expiry-line{display:flex;justify-content:space-between;gap:12px;padding:8px 10px;margin-top:6px;background:#edf8f3;border-radius:8px;color:#235b45}
 .expiry-line b{white-space:nowrap}
 @media(max-width:650px){.suggestion-item{padding:10px}.expiry-line{flex-direction:column;gap:3px}}
+
+
+/* Info360 Pro - richer, more energetic visual palette */
+:root{
+ --navy:#10264d; --blue:#2563eb; --ink:#172744; --muted:#64748b;
+ --line:#dce5f2; --bg:#f0f4fb;
+}
+body{background:linear-gradient(135deg,#edf3ff 0%,#f7f5ff 48%,#eef9fb 100%);color:#172744}
+.sidebar{
+ background:linear-gradient(180deg,#10264d 0%,#123b70 52%,#0e536e 100%);
+ box-shadow:5px 0 24px rgba(12,36,75,.12)
+}
+.brand-mark{background:linear-gradient(135deg,#38bdf8 0%,#4f46e5 55%,#8b5cf6 100%);box-shadow:0 8px 18px #071b3e55}
+.nav-label{color:#91b6df}
+.nav-item{color:#d0def2}
+.nav-item:hover,.nav-item.active{background:linear-gradient(90deg,#24539a,#2869a8);color:#fff}
+.nav-item.active{box-shadow:inset 4px 0 #38bdf8,0 5px 16px #061a3733}
+.topbar{background:rgba(255,255,255,.96);box-shadow:0 3px 16px rgba(20,50,90,.04)}
+.page-heading{color:#142b50}
+.status-pill{color:#087f5b;background:#d9fbe9;border:1px solid #a7f3d0}
+.lang-btn{border-color:#cbdaf0;color:#24528e;background:#f8fbff}
+.content{background:transparent}
+.hero{
+ background:radial-gradient(circle at 88% 15%,#38bdf8 0%,transparent 27%),
+ linear-gradient(115deg,#102b62 0%,#174ea6 48%,#2563eb 78%,#6d5ce7 100%);
+ box-shadow:0 18px 38px rgba(37,99,235,.19);
+ border:1px solid rgba(255,255,255,.16)
+}
+.hero h1 em{color:#a5e2ff}
+.hero p{color:#e0edff}
+.eyebrow{color:#b9e6ff}
+.hero-search{box-shadow:0 8px 24px rgba(4,20,55,.2);border:1px solid #dbeafe}
+.quick-card{
+ background:linear-gradient(145deg,#fff 0%,#f7faff 100%);
+ border:1px solid #d9e5f5;
+ box-shadow:0 5px 16px rgba(22,55,100,.045)
+}
+.quick-card:hover{box-shadow:0 14px 30px rgba(37,99,235,.14);border-color:#a9c8f5}
+.quick-card strong{color:#5277ae}
+.blue .quick-icon{background:linear-gradient(135deg,#dbeafe,#bfdbfe);color:#1d4ed8}
+.violet .quick-icon{background:linear-gradient(135deg,#ede9fe,#ddd6fe);color:#6d28d9}
+.teal .quick-icon{background:linear-gradient(135deg,#ccfbf1,#99f6e4);color:#0f766e}
+.orange .quick-icon{background:linear-gradient(135deg,#ffedd5,#fed7aa);color:#c2410c}
+.pink .quick-icon{background:linear-gradient(135deg,#fce7f3,#fbcfe8);color:#be185d}
+.green .quick-icon{background:linear-gradient(135deg,#dcfce7,#bbf7d0);color:#15803d}
+.notice{background:linear-gradient(100deg,#e0f2fe,#eef2ff);border-color:#bfdbfe;color:#1e40af}
+.section-head h2{color:#17345f}
+.search-box{border-color:#cbdaf0;box-shadow:0 4px 14px rgba(25,60,110,.04)}
+.search-box:focus-within{border-color:#60a5fa;box-shadow:0 0 0 3px #60a5fa22}
+.filter-chip{border-color:#cbdaf0;color:#3c587d}
+.filter-chip.active{background:linear-gradient(100deg,#dbeafe,#ede9fe);color:#3730a3;border-color:#a5b4fc}
+.table-wrap{border-color:#d5e1f1;box-shadow:0 7px 22px rgba(20,50,90,.05)}
+th{background:linear-gradient(90deg,#eaf2ff,#f2efff);color:#35527a}
+tbody tr:hover{background:#eff6ff}
+footer{background:#f9fbff;border-color:#dce5f2}
+.suggestions{border-color:#bfdbfe;box-shadow:0 18px 42px rgba(20,55,110,.2)}
+.suggestion-item:hover{background:linear-gradient(90deg,#eff6ff,#f5f3ff)}
+.model-details{border-color:#bfdbfe;box-shadow:0 10px 28px rgba(37,99,235,.09)}
+.warranty-copy{background:linear-gradient(100deg,#eff6ff,#f5f3ff);color:#1e3a8a}
+.expiry-line{background:linear-gradient(100deg,#dcfce7,#d1fae5);color:#166534}
+@media(max-width:650px){
+ .hero{background:radial-gradient(circle at 90% 10%,#38bdf8 0%,transparent 30%),linear-gradient(130deg,#102b62,#2563eb 75%,#6d5ce7)}
+}
+
+/* Branded copyright footer */
+.site-footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 18px;padding:18px 24px;margin-top:28px;border-top:1px solid #d7e3f3;background:linear-gradient(100deg,#f8fbff,#eef4ff);color:#60718b;font-size:12px}
+.footer-brand{display:flex;align-items:center;gap:8px}
+.footer-brand b{color:#173b70;font-size:13px}
+.footer-copy{color:#60718b;text-align:center}
+.footer-copy strong{color:#315fc0;letter-spacing:.3px}
+.site-footer .foot-right{font-size:11px;color:#8493a8}
+@media(max-width:650px){.site-footer{justify-content:center;text-align:center;padding:16px}.footer-brand{width:100%;justify-content:center}.footer-copy{width:100%}.site-footer .foot-right{width:100%}}
