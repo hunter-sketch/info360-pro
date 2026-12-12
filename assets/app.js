@@ -84,9 +84,106 @@ function renderRows(filtered){
 function formatCell(x){let s=val(x);if(!s)return '<span class="muted">—</span>';if(/^https?:\/\//i.test(s))return `<a href="${esc(s)}" target="_blank" rel="noopener">Open link ↗</a>`;return esc(s)}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(b)setView(b.dataset.view)});
-$('#sectionSearch').addEventListener('input',()=>{page=0;renderTable()});
+
 $('#clearSearch').onclick=()=>{$('#sectionSearch').value='';page=0;renderTable()};
 $('#globalSearch').addEventListener('keydown',e=>{if(e.key==='Enter'){setView('all');$('#sectionSearch').value=e.target.value;renderTable()}});
 $('#menuBtn').onclick=()=>$('#sidebar').classList.toggle('open');
 $('#langBtn').onclick=()=>{lang=lang==='en'?'bn':'en';$('#langBtn').textContent=lang==='en'?'বাংলা':'English';document.documentElement.lang=lang;document.body.style.fontFamily=lang==='bn'?"'Hind Siliguri','DM Sans',sans-serif":"'DM Sans','Hind Siliguri',sans-serif";};
-fetch('data/database.json').then(r=>{if(!r.ok)throw new Error('Database file not found');return r.json()}).then(data=>{db=data;renderDashboard()}).catch(err=>{console.error(err);$('#dashboardView').innerHTML='<div class="notice"><span>!</span><div><b>Database could not be loaded.</b><small>Make sure the data/database.json file is included with the website.</small></div></div>'});
+
+let modelIndex = [];
+let warrantyIndex = [];
+function buildModelIndex(){
+  const modelRows = db.sheets?.Model?.rows || [];
+  const nameRows = db.sheets?.['Model Name']?.rows || [];
+  const warrantyRows = db.sheets?.['Model & Warranty']?.rows || [];
+  warrantyIndex = warrantyRows.slice(2).filter(r=>r && r[2]).map(r=>({model:val(r[2]).toLowerCase(), text:val(r[3]), category:val(r[0]), product:val(r[1])}));
+  const seen = new Set();
+  modelIndex = [];
+  modelRows.slice(1).forEach(r=>{
+    if(!r || !r.some(x=>val(x))) return;
+    const item={sku:val(r[0]), marketing:val(r[1]), keyword:val(r[2]), warranty:val(r[3]), product:val(r[4]), brand:val(r[5]), raw:r, source:'Model'};
+    const key=(item.sku+'|'+item.marketing+'|'+item.keyword).toLowerCase();
+    if(!seen.has(key)){seen.add(key);modelIndex.push(item);}
+  });
+  nameRows.slice(1).forEach(r=>{
+    if(!r || !r.some(x=>val(x))) return;
+    const item={sku:val(r[0]), marketing:val(r[1]), keyword:val(r[2]), warranty:'', product:'', brand:'BEKO', raw:r, source:'Model Name'};
+    const key=(item.sku+'|'+item.marketing+'|'+item.keyword).toLowerCase();
+    if(!seen.has(key)){seen.add(key);modelIndex.push(item);}
+  });
+}
+function warrantyFor(item){
+  const keys=[item.keyword,item.marketing].map(x=>x.toLowerCase()).filter(Boolean);
+  return warrantyIndex.find(w=>keys.includes(w.model)) || null;
+}
+function suggestionMarkup(items){
+  if(!items.length) return '<div class="suggestion-empty">No matching models found</div>';
+  return items.map((m,i)=>`<button type="button" class="suggestion-item" data-model-index="${modelIndex.indexOf(m)}"><span><b>${esc(m.marketing||m.keyword||m.sku||'Unnamed model')}</b><small>${esc([m.product,m.brand,m.sku].filter(Boolean).join(' · '))}</small></span><em>${esc(m.source)}</em></button>`).join('');
+}
+function showSuggestions(input, box){
+  const q=val(input.value).toLowerCase();
+  if(q.length<1){box.classList.add('hidden');return;}
+  const matches=modelIndex.filter(m=>[m.sku,m.marketing,m.keyword,m.product,m.brand].join(' ').toLowerCase().includes(q)).slice(0,12);
+  box.innerHTML=suggestionMarkup(matches);
+  box.classList.remove('hidden');
+  box.querySelectorAll('[data-model-index]').forEach(btn=>btn.addEventListener('click',()=>{
+    const item=modelIndex[Number(btn.dataset.modelIndex)];
+    input.value=item.marketing||item.keyword||item.sku;
+    box.classList.add('hidden');
+    showModelDetails(item);
+    if(input.id==='globalSearch'){setView('models');$('#sectionSearch').value=item.keyword||item.marketing||item.sku;page=0;renderTable();}
+    else {$('#sectionSearch').value=item.keyword||item.marketing||item.sku;page=0;renderTable();}
+  }));
+}
+function addYears(dateString, years){
+  const d=new Date(dateString+'T12:00:00');
+  if(Number.isNaN(d.getTime())) return '';
+  const day=d.getDate(); d.setFullYear(d.getFullYear()+years);
+  if(d.getDate()!==day) d.setDate(0);
+  return d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
+}
+function showModelDetails(item){
+  const box=$('#modelDetails');
+  if(!box) return;
+  const w=warrantyFor(item);
+  const warrantyText=w?.text || item.warranty || 'Warranty details are not listed for this model in the current database.';
+  box.innerHTML=`<div class="detail-top"><div><span class="detail-kicker">SELECTED MODEL</span><h3>${esc(item.marketing||item.keyword||item.sku||'Model details')}</h3><p>${esc([item.product,item.brand,item.sku].filter(Boolean).join(' · '))}</p></div><button type="button" id="closeModelDetails" class="detail-close">×</button></div>
+  <div class="warranty-copy"><b>Warranty information</b><p>${esc(warrantyText)}</p></div>
+  <div class="date-calculator"><label for="purchaseDate">Purchase date</label><input type="date" id="purchaseDate"><div id="expiryResults" class="expiry-results">Select a purchase date to calculate warranty expiry.</div></div>`;
+  box.classList.remove('hidden');
+  $('#closeModelDetails').onclick=()=>box.classList.add('hidden');
+  $('#purchaseDate').addEventListener('change',()=>{
+    const date=$('#purchaseDate').value;
+    const results=$('#expiryResults');
+    if(!date){results.textContent='Select a purchase date to calculate warranty expiry.';return;}
+    const durations=[...warrantyText.matchAll(/(\d+(?:\.\d+)?)\s*(year|years|yr|yrs|month|months)/gi)];
+    if(!durations.length){results.textContent='No warranty duration found in the database, so expiry cannot be calculated.';return;}
+    results.innerHTML=durations.map((d,i)=>{
+      const n=Number(d[1]), unit=d[2].toLowerCase();
+      const expiry=unit.startsWith('month')?addMonths(date,n):addYears(date,n);
+      const label=durations.length>1?(i===0?'Warranty component 1':'Warranty component '+(i+1)):'Warranty expiry';
+      return `<div class="expiry-line"><span>${label} · ${n} ${unit}</span><b>${expiry}</b></div>`;
+    }).join('');
+  });
+}
+function addMonths(dateString, months){
+  const d=new Date(dateString+'T12:00:00'); if(Number.isNaN(d.getTime())) return '';
+  const day=d.getDate(); d.setMonth(d.getMonth()+months); if(d.getDate()!==day)d.setDate(0);
+  return d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
+}
+function setupAutocomplete(){
+  const global=$('#globalSearch'), globalBox=$('#globalSuggestions');
+  const section=$('#sectionSearch'), sectionBox=$('#sectionSuggestions');
+  global.addEventListener('input',()=>showSuggestions(global,globalBox));
+  section.addEventListener('input',()=>{page=0;renderTable();if(currentView==='models'||currentView==='warranty')showSuggestions(section,sectionBox);else sectionBox.classList.add('hidden');});
+  [global,section].forEach(input=>input.addEventListener('focus',()=>{
+    if(input.value.trim()) showSuggestions(input,input===global?globalBox:sectionBox);
+  }));
+  document.addEventListener('click',e=>{
+    if(!e.target.closest('.hero-search-wrap'))globalBox.classList.add('hidden');
+    if(!e.target.closest('.search-box-wrap'))sectionBox.classList.add('hidden');
+  });
+  global.addEventListener('keydown',e=>{if(e.key==='Escape')globalBox.classList.add('hidden');});
+}
+
+fetch('data/database.json').then(r=>{if(!r.ok)throw new Error('Database file not found');return r.json()}).then(data=>{db=data;buildModelIndex();setupAutocomplete();renderDashboard()}).catch(err=>{console.error(err);$('#dashboardView').innerHTML='<div class="notice"><span>!</span><div><b>Database could not be loaded.</b><small>Make sure the data/database.json file is included with the website.</small></div></div>'});

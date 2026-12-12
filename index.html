@@ -35,7 +35,7 @@
         <div id="dashboardView">
           <div class="hero">
             <div><div class="eyebrow">YOUR SMART WORKSPACE</div><h1>Find information.<br><em>Get work done faster.</em></h1><p>Search models, warranty, service centers, shop locations and more — all in one place.</p>
-              <div class="hero-search"><span>⌕</span><input id="globalSearch" placeholder="Search model, shop code, service center, problem..." autocomplete="off"><kbd>ENTER</kbd></div>
+              <div class="hero-search-wrap"><div class="hero-search"><span>⌕</span><input id="globalSearch" placeholder="Search model, shop code, service center, problem..." autocomplete="off"><kbd>ENTER</kbd></div><div id="globalSuggestions" class="suggestions hidden"></div></div>
             </div><div class="hero-art"><div class="orb orb1"></div><div class="orb orb2"></div><div class="glass-card"><div class="glass-icon">⌕</div><b>One search.<br>All answers.</b><small>Fast · Simple · Organized</small><div class="mini-bars"><i></i><i></i><i></i><i></i><i></i></div></div></div>
           </div>
           <div class="section-head"><div><h2>Quick access</h2><p>Choose a section to find what you need.</p></div><span class="muted">INFO360 PRO</span></div>
@@ -50,7 +50,7 @@
           <div class="notice"><span>✦</span><div><b>Everything in one place</b><small>Use the search bar or open a section from the left menu. Results update instantly as you type.</small></div></div>
         </div>
         <div id="dataView" class="hidden">
-          <div class="toolbar"><div class="search-box"><span>⌕</span><input id="sectionSearch" placeholder="Type to search this section..."><button id="clearSearch" title="Clear">×</button></div><span class="result-count" id="resultCount"></span></div>
+          <div class="toolbar"><div class="search-box-wrap"><div class="search-box"><span>⌕</span><input id="sectionSearch" placeholder="Type to search this section..."><button id="clearSearch" title="Clear">×</button></div><div id="sectionSuggestions" class="suggestions hidden"></div></div><span class="result-count" id="resultCount"></span></div><div id="modelDetails" class="model-details hidden"></div>
           <div class="filter-row" id="filterRow"></div>
           <div class="table-wrap"><table><thead id="tableHead"></thead><tbody id="tableBody"></tbody></table><div class="empty hidden" id="emptyState"><div>⌕</div><b>No matching information found</b><span>Try another keyword or clear your search.</span></div></div>
           <div class="table-foot" id="tableFoot"></div>
