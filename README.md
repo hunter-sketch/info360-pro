@@ -1,23 +1,21 @@
-# Info360 Pro – Version 2.0 | Team X-RAY
+# Info360 Pro V4 — TEAM X-RAY
 
-A responsive static information finder for GitHub Pages.
+## Database used
+This release uses only the uploaded `Model Name.xlsx` workbook (Sheet1): 1,646 model records and these three source columns:
+- Material
+- Marketing Code
+- Material description
 
-## Deploy
+The previous mixed database has been removed from this release, so old `Unknown ...` placeholder records will not appear. Brand labels are inferred from explicit BEKO/SINGER text and recognizable code prefixes; records without a clear match are labelled Other.
+
+## Warranty
+The supplied workbook contains no warranty duration, purchase date, or expiry date. Therefore the finder displays Warranty: Not Available rather than inventing an expiry date.
+
+## Deploy to GitHub Pages
 1. Extract this ZIP.
-2. Upload the contents of `Info360-Pro-Website/` to the root of your existing GitHub repository, replacing same-name files.
-3. Commit changes.
-4. GitHub Pages should publish from `main` branch and `/ (root)`.
+2. Open the `Info360-Pro-V4` folder.
+3. Upload the contents of that folder (index.html, assets folder, data folder) to the root of your GitHub repository.
+4. Replace existing files when GitHub asks.
+5. Commit changes. Wait for GitHub Pages to publish.
 
-## Included
-- Dashboard and quick access cards
-- Model search with live suggestions
-- Model detail panel and purchase-date warranty calculator when a duration is present in the selected record
-- Warranty, service center, shop address, service charge, Sirius problems, shop code and all-information sections
-- Responsive mobile and desktop layout
-- Team X-RAY copyright footer
-- Existing prepared database JSON preserved
-
-## Data notes
-This is a static public GitHub Pages website. Anyone with the public URL can view its bundled JSON data. Do not add employee personal numbers, private links, credentials, or confidential records to the public database. The warranty calculator only computes dates when a clear duration is available in the selected record; always verify the official warranty policy.
-
-Copyright © 2026 Info360 Pro. Designed & developed by Team X-RAY.
+GitHub Pages is public: anyone with the site link can view the data.
