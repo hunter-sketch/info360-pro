@@ -1,24 +1,23 @@
-# Info360 Pro V3 — Singer & Beko Model and Warranty Finder
+# Info360 Pro – Version 2.0 | Team X-RAY
 
-## Deploy to GitHub Pages
+A responsive static information finder for GitHub Pages.
+
+## Deploy
 1. Extract this ZIP.
-2. Open `Info360-Pro-Website`.
-3. Upload all contents inside that folder to the root of your existing GitHub repository.
-4. Replace same-name files and commit to `main`.
-5. Keep GitHub Pages source set to `main` / root.
+2. Upload the contents of `Info360-Pro-Website/` to the root of your existing GitHub repository, replacing same-name files.
+3. Commit changes.
+4. GitHub Pages should publish from `main` branch and `/ (root)`.
 
-## Features
-- Finder-first landing page with Singer and Beko brand filters
-- Search by model keyword, marketing code, SKU, product, or code fragment
-- Category filter and paginated model cards
-- Copy model details
-- Purchase-date-based warranty expiry calculation when the database contains a readable duration
-- Service center, shop address, service charge, Sirius Problems and Shop Code quick lookup
-- Responsive desktop and mobile layout
+## Included
+- Dashboard and quick access cards
+- Model search with live suggestions
+- Model detail panel and purchase-date warranty calculator when a duration is present in the selected record
+- Warranty, service center, shop address, service charge, Sirius problems, shop code and all-information sections
+- Responsive mobile and desktop layout
 - Team X-RAY copyright footer
+- Existing prepared database JSON preserved
 
-## Warranty accuracy
-The provided database does not include a purchase date for each customer/model record. The user must enter the actual purchase date. The app calculates expiry only if a clear warranty duration is available in the model or Model & Warranty database. If no duration is available, it does not invent an expiry date. This calculator adds the recorded duration as calendar years/months; confirm policy-specific inclusions and start-date rules against official warranty terms.
+## Data notes
+This is a static public GitHub Pages website. Anyone with the public URL can view its bundled JSON data. Do not add employee personal numbers, private links, credentials, or confidential records to the public database. The warranty calculator only computes dates when a clear duration is available in the selected record; always verify the official warranty policy.
 
-## Public website warning
-GitHub Pages is public. Do not publish employee phone numbers, private portal links, credentials, or confidential records.
+Copyright © 2026 Info360 Pro. Designed & developed by Team X-RAY.
