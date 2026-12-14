@@ -1,45 +1,84 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>We'll Be Back Soon!</title>
-<style>
-* {
-  box-sizing: border-box;
-}
-body {
-  margin: 0;
-  min-height: 100vh;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  text-align: center;
-  font-family: Arial, sans-serif;
-  background: #f4f6f9;
-  color: #222;
-}
-.container {
-  padding: 25px;
-  max-width: 600px;
-}
-h1 {
-  font-size: 36px;
-}
-h2 {
-  font-size: 20px;
-}
-p {
-  color: #666;
-  line-height: 1.7;
-}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>We'll Be Back Soon!</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #f4f6f9;
+            font-family: Arial, sans-serif;
+            color: #222;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 650px;
+            text-align: center;
+            background: #ffffff;
+            padding: 55px 35px;
+            border-radius: 15px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.07);
+        }
+
+        .icon {
+            font-size: 55px;
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            font-size: 36px;
+            margin-bottom: 15px;
+        }
+
+        h2 {
+            font-size: 20px;
+            margin-bottom: 18px;
+            color: #444;
+        }
+
+        p {
+            font-size: 16px;
+            line-height: 1.7;
+            color: #666;
+        }
+
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 28px;
+            }
+
+            .container {
+                padding: 40px 22px;
+            }
+        }
+    </style>
 </head>
+
 <body>
-<div class="container">
-<h1>We'll Be Back Soon!</h1>
-<h2>Website Under Maintenance</h2>
-<p>We are currently working on improving our website. Please visit us again later.</p>
-</div>
+    <div class="container">
+        <div class="icon">🛠️</div>
+
+        <h1>We'll Be Back Soon!</h1>
+
+        <h2>Website Under Maintenance</h2>
+
+        <p>
+            We are currently working on improving our website.
+            Please visit us again later.
+        </p>
+    </div>
 </body>
 </html>
