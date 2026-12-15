@@ -1,29 +1,23 @@
-# Info360 Pro – V2 Updated | TEAM X-RAY
+# Info360 Pro – Version 2.0 | Team X-RAY
 
-A responsive static GitHub Pages website based on the supplied V2 website bundle.
+A responsive static information finder for GitHub Pages.
 
 ## Deploy
 1. Extract this ZIP.
-2. Open the `Info360-Pro-Website` folder.
-3. Upload **the contents inside that folder** (`index.html`, `assets/`, `data/`) to the root of your existing GitHub repository.
-4. Replace the same-name files/folders when GitHub asks.
-5. Commit the changes. Keep GitHub Pages set to the `main` branch and `/ (root)` if that is your current setup.
+2. Upload the contents of `Info360-Pro-Website/` to the root of your existing GitHub repository, replacing same-name files.
+3. Commit changes.
+4. GitHub Pages should publish from `main` branch and `/ (root)`.
 
-## Main features
-- V2 dashboard and navigation style retained.
-- Model Finder searches SKU, Marketing Code, Search Keyword, Material, Material Description, brand and product.
-- Partial search and brand/product filters.
-- Exact normalized Marketing Code matching from `Model Name.xlsx`; duplicate source matches are retained rather than guessed.
-- Separate Warranty, Service Center, Shop Address, Service Charge, Sirius Problems and Shop Code sections.
-- Separate DQM Message workspace, with independent search, section filter and copy buttons for Bangla/English messages.
-- Mobile-responsive layout.
+## Included
+- Dashboard and quick access cards
+- Model search with live suggestions
+- Model detail panel and purchase-date warranty calculator when a duration is present in the selected record
+- Warranty, service center, shop address, service charge, Sirius problems, shop code and all-information sections
+- Responsive mobile and desktop layout
+- Team X-RAY copyright footer
+- Existing prepared database JSON preserved
 
-## Data handling
-- Main database source: `Singer Information.xlsx`.
-- Model Name / Material enrichment source: `Model Name.xlsx`.
-- DQM data source: `DQM Message.xlsx`, saved separately as `data/dqm.json`.
-- `Number` (staff contact directory) and `🔗Link` (internal portal/domain links) are excluded from the public website data bundle.
-- The site is static and public: anyone with the GitHub Pages URL can access all bundled JSON files. Review DQM content and service contacts before publishing.
-- Warranty expiry is calculated only when the model record contains a recognizable explicit duration and the user enters a purchase date. No expiry is invented where duration is missing.
+## Data notes
+This is a static public GitHub Pages website. Anyone with the public URL can view its bundled JSON data. Do not add employee personal numbers, private links, credentials, or confidential records to the public database. The warranty calculator only computes dates when a clear duration is available in the selected record; always verify the official warranty policy.
 
-Copyright © 2026 Info360 Pro. Designed & Developed by TEAM X-RAY. All rights reserved.
+Copyright © 2026 Info360 Pro. Designed & developed by Team X-RAY.
