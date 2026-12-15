@@ -1,91 +1,19 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="robots" content="noindex, nofollow">
-    <title>We'll Be Back Soon!</title>
-
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            background: #f4f6f9;
-            font-family: Arial, sans-serif;
-            color: #222;
-            padding: 20px;
-        }
-
-        .container {
-            max-width: 650px;
-            text-align: center;
-            background: #ffffff;
-            padding: 55px 35px;
-            border-radius: 15px;
-            box-shadow: 0 5px 25px rgba(0,0,0,0.07);
-        }
-
-        .icon {
-            font-size: 55px;
-            margin-bottom: 25px;
-        }
-
-        h1 {
-            font-size: 36px;
-            margin-bottom: 15px;
-        }
-
-        h2 {
-            font-size: 20px;
-            margin-bottom: 18px;
-            color: #444;
-        }
-
-        p {
-            font-size: 16px;
-            line-height: 1.7;
-            color: #666;
-        }
-
-        @media (max-width: 480px) {
-            h1 {
-                font-size: 28px;
-            }
-
-            .container {
-                padding: 40px 22px;
-            }
-        }
-    </style>
-</head>
-
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#102d59"><title>Info360 Pro | Team X-RAY</title><link rel="stylesheet" href="assets/style.css"></head>
 <body>
-    <div class="container">
-        <div class="icon">🛠️</div>
+<header class="top"><a class="brand" href="#" data-nav="dashboard"><span class="brandmark">i</span><span><b>Info360 <em>Pro</em></b><small>INFORMATION HUB</small></span></a><nav id="nav"><button class="nav active" data-nav="dashboard">Overview</button><button class="nav" data-nav="models">Model Finder</button><button class="nav" data-nav="warranty">Warranty</button><button class="nav" data-nav="centers">Service Centers</button><button class="nav" data-nav="shops">Shop Address</button><button class="nav" data-nav="charges">Service Charge</button><button class="nav" data-nav="problems">Sirius Problems</button><button class="nav" data-nav="codes">Shop Codes</button><button class="nav" data-nav="all">All Information</button><button class="nav" data-nav="dqm">DQM Message</button></nav><button class="menu" id="menu">☰</button></header>
+<main>
+<section id="home">
+<div class="hero"><div class="eyebrow">TEAM X-RAY PRESENTS · SMART INFORMATION WORKSPACE</div><h1>Find answers.<br><span>Get work done faster.</span></h1><p>Search product models, warranty details, service centers and more — all in one place.</p><div class="searchwrap"><input id="globalSearch" placeholder="Start typing a model, SKU, code or keyword..." autocomplete="off"><button id="searchBtn">Search ↗</button><div id="suggestions" class="suggestions hidden"></div></div><div class="hero-foot">Live model suggestions · Quick access · Easy warranty checking</div></div>
+<div class="section-title"><div><small>YOUR WORKSPACE</small><h2>Quick access</h2></div><span>Choose a tool to get started</span></div>
+<div class="tiles"><button class="tile tblue" data-nav="models"><i>⌕</i><b>Model Finder</b><small>Search model, SKU & product</small><strong id="modelCount">—</strong></button><button class="tile tviolet" data-nav="warranty"><i>◷</i><b>Warranty Finder</b><small>Find warranty information</small><strong id="warrantyCount">—</strong></button><button class="tile tgreen" data-nav="centers"><i>⌖</i><b>Service Centers</b><small>Find service locations</small><strong id="centerCount">—</strong></button><button class="tile torange" data-nav="shops"><i>⌂</i><b>Shop Address</b><small>Find shop by area or code</small><strong id="shopCount">—</strong></button><button class="tile tpink" data-nav="charges"><i>৳</i><b>Service Charge</b><small>View service rates</small><strong id="chargeCount">—</strong></button><button class="tile tcyan" data-nav="problems"><i>⚙</i><b>Sirius Problems</b><small>Search issue descriptions</small><strong id="problemCount">—</strong></button><button class="tile tgray" data-nav="codes"><i>▣</i><b>Shop Codes</b><small>Find shop code & address</small><strong id="codeCount">—</strong></button><button class="tile tnavy" data-nav="all"><i>✦</i><b>All Information</b><small>Search across all sections</small><strong>Explore database</strong></button><button class="tile tdqm" data-nav="dqm"><i>✉</i><b>DQM Message</b><small>Customer message templates & wrap-up</small><strong id="dqmCountTile">Separate workspace</strong></button></div>
+</section>
+<section id="workspace" class="hidden"><div class="crumb"><span>INFO360 PRO</span> / <b id="sectionName">Model Finder</b></div><div class="section-title"><div><small>INFORMATION SEARCH</small><h2 id="sectionTitle">Model Finder</h2></div><button class="back" id="back">← Dashboard</button></div><div class="toolbar"><div class="fieldsearch"><span>⌕</span><input id="sectionSearch" placeholder="Type at least 1 character to search..."><button id="clear">×</button></div><span id="count" class="count"></span></div><div id="filters" class="filters"></div><div id="modelPanel" class="modelpanel hidden"></div><div id="results" class="results"></div><div id="pagination"></div></section>
 
-        <h1>We'll Be Back Soon!</h1>
-
-        <h2>Website Under Maintenance</h2>
-
-        <p>
-            We are currently working on improving our website.
-            Please visit us again later.
-        </p>
-        <div style="margin-top: 30px; font-size: 14px; color: #666;">
-    <p>For any inquiries, please contact us:</p>
-    <a href="mailto:YOUR-EMAIL@gmail.com"
-       style="color: #2563eb; text-decoration: none;">
-             rahmanmahfuzur636@gmail.com
-    </a>
-</div>
-    </div>
-</body>
-</html>
+<section id="dqmWorkspace" class="hidden"><div class="crumb"><span>INFO360 PRO</span> / <b>DQM Message</b></div>
+<div class="section-title"><div><small>SEPARATE MESSAGE WORKSPACE</small><h2>DQM Message Finder</h2></div><button class="back" onclick="document.querySelector('[data-nav=dashboard]').click()">← Dashboard</button></div>
+<p class="muted">Customer message templates, raw replies, wrap-up tags and AC messages are stored separately from the model and service database.</p>
+<div class="dqm-toolbar"><input id="dqmSearch" placeholder="Search message name or message text..." autocomplete="off"><select id="dqmCategory"><option value="">All DQM sections</option><option>Message Template</option><option>Raw Deta</option><option>Wrap-up</option><option>AC</option></select><button id="dqmClear">Clear</button><span id="dqmCount" class="count">Loading…</span></div>
+<div id="dqmResults" class="results"></div><div id="dqmPagination"></div></section>
+</main>
+<footer><div><b>Info360 Pro</b><span> · Smart Information Hub</span></div><div>© 2026 Info360 Pro. Designed &amp; developed by <strong>TEAM X-RAY</strong>. All rights reserved.</div><small>Public website: do not upload confidential contacts, credentials or private portal links.</small></footer><script src="assets/app.js"></script></body></html>

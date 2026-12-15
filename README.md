@@ -1,21 +1,29 @@
-# Info360 Pro V4 — TEAM X-RAY
+# Info360 Pro – V2 Updated | TEAM X-RAY
 
-## Database used
-This release uses only the uploaded `Model Name.xlsx` workbook (Sheet1): 1,646 model records and these three source columns:
-- Material
-- Marketing Code
-- Material description
+A responsive static GitHub Pages website based on the supplied V2 website bundle.
 
-The previous mixed database has been removed from this release, so old `Unknown ...` placeholder records will not appear. Brand labels are inferred from explicit BEKO/SINGER text and recognizable code prefixes; records without a clear match are labelled Other.
-
-## Warranty
-The supplied workbook contains no warranty duration, purchase date, or expiry date. Therefore the finder displays Warranty: Not Available rather than inventing an expiry date.
-
-## Deploy to GitHub Pages
+## Deploy
 1. Extract this ZIP.
-2. Open the `Info360-Pro-V4` folder.
-3. Upload the contents of that folder (index.html, assets folder, data folder) to the root of your GitHub repository.
-4. Replace existing files when GitHub asks.
-5. Commit changes. Wait for GitHub Pages to publish.
+2. Open the `Info360-Pro-Website` folder.
+3. Upload **the contents inside that folder** (`index.html`, `assets/`, `data/`) to the root of your existing GitHub repository.
+4. Replace the same-name files/folders when GitHub asks.
+5. Commit the changes. Keep GitHub Pages set to the `main` branch and `/ (root)` if that is your current setup.
 
-GitHub Pages is public: anyone with the site link can view the data.
+## Main features
+- V2 dashboard and navigation style retained.
+- Model Finder searches SKU, Marketing Code, Search Keyword, Material, Material Description, brand and product.
+- Partial search and brand/product filters.
+- Exact normalized Marketing Code matching from `Model Name.xlsx`; duplicate source matches are retained rather than guessed.
+- Separate Warranty, Service Center, Shop Address, Service Charge, Sirius Problems and Shop Code sections.
+- Separate DQM Message workspace, with independent search, section filter and copy buttons for Bangla/English messages.
+- Mobile-responsive layout.
+
+## Data handling
+- Main database source: `Singer Information.xlsx`.
+- Model Name / Material enrichment source: `Model Name.xlsx`.
+- DQM data source: `DQM Message.xlsx`, saved separately as `data/dqm.json`.
+- `Number` (staff contact directory) and `🔗Link` (internal portal/domain links) are excluded from the public website data bundle.
+- The site is static and public: anyone with the GitHub Pages URL can access all bundled JSON files. Review DQM content and service contacts before publishing.
+- Warranty expiry is calculated only when the model record contains a recognizable explicit duration and the user enters a purchase date. No expiry is invented where duration is missing.
+
+Copyright © 2026 Info360 Pro. Designed & Developed by TEAM X-RAY. All rights reserved.
