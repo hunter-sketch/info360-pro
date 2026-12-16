@@ -184,10 +184,9 @@ document.addEventListener('click',e=>{if(!e.target.closest('.searchwrap'))$('#su
  function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
  async function editRecord(id){
   const row=adminRows.find(x=>x.id===id);if(!row)return;
-  const source=prompt('Source ID:',row.source_id||'');if(source===null)return;
   const raw=prompt('Edit payload JSON:',JSON.stringify(row.payload,null,2));if(raw===null)return;
   let payload;try{payload=JSON.parse(raw)}catch(e){alert('Invalid JSON. No changes saved.');return}
-  const {error}=await sb.from('app_records').update({source_id:source,payload,updated_at:new Date().toISOString()}).eq('id',id);
+  const {error}=await sb.from('app_records').update({payload,updated_at:new Date().toISOString()}).eq('id',id);
   if(error){alert(error.message);return}await loadAdminRecords();await loadLiveFinderData();
  }
  async function addRecord(){
