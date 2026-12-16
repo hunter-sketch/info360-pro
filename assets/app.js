@@ -121,3 +121,116 @@ $$('[data-nav]').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.nav
 $('#globalSearch').oninput=suggestions;$('#globalSearch').onkeydown=e=>{if(e.key==='Enter'){let q=clean(e.target.value);setView('models');$('#sectionSearch').value=q;render()}};$('#searchBtn').onclick=()=>$('#globalSearch').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter'}));
 $('#menu').onclick=()=>$('#nav').classList.toggle('open');$('#dqmSearch').oninput=()=>{dqmPage=0;renderDqm()};$('#dqmCategory').onchange=()=>{dqmPage=0;renderDqm()};$('#dqmClear').onclick=()=>{$('#dqmSearch').value='';$('#dqmCategory').value='';dqmPage=0;renderDqm()};
 document.addEventListener('click',e=>{if(!e.target.closest('.searchwrap'))$('#suggestions').classList.add('hidden')});init();
+
+
+// --- Supabase-powered Admin and live model/warranty data ---
+(()=>{
+ const SUPABASE_URL='https://kyzfmsvrbioamtyydxeb.supabase.co';
+ const SUPABASE_KEY='sb_publishable_Vi_JKaOXUVYkW55arv0DtQ_A55HiO1U';
+ const sb=window.supabase?.createClient(SUPABASE_URL,SUPABASE_KEY);
+ if(!sb){console.error('Supabase client did not load');return}
+ const el=id=>document.getElementById(id);
+ let adminPage=0,adminRows=[],adminTotal=0;
+ const pageSize=25;
+ const msg=(s,bad=false)=>{el('adminMessage').textContent=s;el('adminMessage').className=bad?'error':''};
+ async function loadLiveFinderData(){
+  try{
+   const [m,w]=await Promise.all([
+    sb.from('app_records').select('payload').eq('record_type','model').order('id').range(0,4999),
+    sb.from('app_records').select('payload').eq('record_type','warranty').order('id').range(0,999)
+   ]);
+   if(m.error||w.error)throw m.error||w.error;
+   if(window.DB){DB.models=(m.data||[]).map(x=>x.payload);DB.warrantyRecords=(w.data||[]).map(x=>x.payload);
+    el('modelCount').textContent=DB.models.length.toLocaleString()+' records';
+    el('warrantyCount').textContent=DB.warrantyRecords.length.toLocaleString()+' records';
+    if(view==='models'||view==='warranty')render();
+   }
+  }catch(e){console.warn('Live finder data unavailable; static database remains active.',e)}
+ }
+ async function showAdmin(){
+  el('adminModal').classList.remove('hidden');el('adminPassword').value='';msg('');
+  const {data:{session}}=await sb.auth.getSession();
+  if(session)await checkAdmin();
+  else {el('adminLogin').classList.remove('hidden');el('adminPanel').classList.add('hidden')}
+ }
+ async function checkAdmin(){
+  const {data,error}=await sb.rpc('is_current_user_admin');
+  if(error||data!==true){await sb.auth.signOut();el('adminLogin').classList.remove('hidden');el('adminPanel').classList.add('hidden');msg('This account does not have Admin permission.',true);return}
+  el('adminLogin').classList.add('hidden');el('adminPanel').classList.remove('hidden');
+  el('adminWelcome').textContent='Signed in: '+( (await sb.auth.getUser()).data.user.email||'Admin');
+  adminPage=0;await loadAdminRecords();
+ }
+ async function signIn(){
+  const email=el('adminEmail').value.trim(),password=el('adminPassword').value;
+  if(!email||!password){msg('Enter your email and password.',true);return}
+  el('adminSignIn').disabled=true;msg('Signing in…');
+  const {error}=await sb.auth.signInWithPassword({email,password});
+  el('adminSignIn').disabled=false;
+  if(error){msg(error.message,true);return}
+  await checkAdmin();
+ }
+ async function loadAdminRecords(){
+  const type=el('adminType').value,q=el('adminSearch').value.trim();
+  let query=sb.from('app_records').select('id,record_type,source_id,payload,updated_at',{count:'exact'}).eq('record_type',type).order('id',{ascending:true});
+  if(q)query=query.or('source_id.ilike.%'+q+'%,payload::text.ilike.%'+q+'%');
+  const {data,error,count}=await query.range(adminPage*pageSize,(adminPage+1)*pageSize-1);
+  if(error){el('adminRecords').textContent=error.message;return}
+  adminRows=data||[];adminTotal=count||0;
+  el('adminRecords').innerHTML=adminRows.map(r=>'<article class="admin-record"><div><b>#'+r.id+' · '+escapeHtml(r.source_id||'new')+'</b><small>Updated '+new Date(r.updated_at).toLocaleString()+'</small></div><div class="admin-record-actions"><button data-edit="'+r.id+'">Edit JSON</button><button class="admin-delete" data-delete="'+r.id+'">Delete</button></div></article>').join('')||'<p>No records found.</p>';
+  el('adminPage').textContent=(adminPage+1)+' / '+Math.max(1,Math.ceil(adminTotal/pageSize))+' · '+adminTotal+' records';
+  el('adminPrev').disabled=adminPage===0;el('adminNext').disabled=(adminPage+1)*pageSize>=adminTotal;
+  el('adminRecords').querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>editRecord(Number(b.dataset.edit)));
+  el('adminRecords').querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>deleteRecord(Number(b.dataset.delete)));
+ }
+ function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+ async function editRecord(id){
+  const row=adminRows.find(x=>x.id===id);if(!row)return;
+  const source=prompt('Source ID:',row.source_id||'');if(source===null)return;
+  const raw=prompt('Edit payload JSON:',JSON.stringify(row.payload,null,2));if(raw===null)return;
+  let payload;try{payload=JSON.parse(raw)}catch(e){alert('Invalid JSON. No changes saved.');return}
+  const {error}=await sb.from('app_records').update({source_id:source,payload,updated_at:new Date().toISOString()}).eq('id',id);
+  if(error){alert(error.message);return}await loadAdminRecords();await loadLiveFinderData();
+ }
+ async function addRecord(){
+  const type=el('adminType').value,source=prompt('New source ID (unique label):','new-'+Date.now());if(source===null)return;
+  const raw=prompt('Enter record payload as JSON:',type==='model'?'{"sku":"","marketingCode":"","searchKeyword":"","brand":"","product":"","warranty":"","modelNameMatches":[]}':type==='warranty'?'{"model":"","product":"","category":"","warranty":""}':'{}');
+  if(raw===null)return;let payload;try{payload=JSON.parse(raw)}catch(e){alert('Invalid JSON.');return}
+  const {error}=await sb.from('app_records').insert({record_type:type,source_id:source,payload});
+  if(error){alert(error.message);return}adminPage=0;await loadAdminRecords();await loadLiveFinderData();
+ }
+ async function deleteRecord(id){
+  if(!confirm('Delete record #'+id+'? This cannot be undone.'))return;
+  const {error}=await sb.from('app_records').delete().eq('id',id);if(error){alert(error.message);return}
+  await loadAdminRecords();await loadLiveFinderData();
+ }
+ function csvCell(v){return '"'+String(v??'').replace(/"/g,'""')+'"'}
+ async function exportCsv(){
+  const type=el('adminType').value;const {data,error}=await sb.from('app_records').select('id,record_type,source_id,payload').eq('record_type',type).order('id');
+  if(error){alert(error.message);return}
+  const csv=['id,record_type,source_id,payload',...(data||[]).map(r=>[r.id,r.record_type,r.source_id,JSON.stringify(r.payload)].map(csvCell).join(','))].join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='singer-info-'+type+'.csv';a.click();URL.revokeObjectURL(a.href);
+ }
+ async function importCsv(file){
+  const text=await file.text(),lines=text.split(/\r?\n/).filter(Boolean);if(lines.length<2)return alert('CSV is empty.');
+  const parseLine=line=>{let out=[],v='',q=false;for(let i=0;i<line.length;i++){const c=line[i];if(c==='"'&&q&&line[i+1]==='"'){v+='"';i++}else if(c==='"')q=!q;else if(c===','&&!q){out.push(v);v=''}else v+=c}out.push(v);return out};
+  const headers=parseLine(lines[0]),idx=Object.fromEntries(headers.map((h,i)=>[h,i]));
+  if(!['record_type','source_id','payload'].every(k=>idx[k]!==undefined))return alert('CSV must contain record_type, source_id and payload columns.');
+  const records=lines.slice(1).map(line=>{const a=parseLine(line);return {record_type:a[idx.record_type],source_id:a[idx.source_id],payload:JSON.parse(a[idx.payload])}}).filter(r=>r.record_type===el('adminType').value);
+  if(!records.length)return alert('No matching records in this CSV.');
+  if(!confirm('Import '+records.length+' records as new rows? Existing records will not be overwritten.'))return;
+  for(let i=0;i<records.length;i+=100){const {error}=await sb.from('app_records').insert(records.slice(i,i+100));if(error){alert('Import stopped: '+error.message);return}}
+  alert('Imported '+records.length+' records.');await loadAdminRecords();await loadLiveFinderData();
+ }
+ el('adminSignIn').onclick=signIn;el('adminPassword').onkeydown=e=>{if(e.key==='Enter')signIn()};
+ el('adminClose').onclick=()=>el('adminModal').classList.add('hidden');
+ el('adminSignOut').onclick=async()=>{await sb.auth.signOut();el('adminPanel').classList.add('hidden');el('adminLogin').classList.remove('hidden');msg('Signed out.')};
+ el('adminType').onchange=()=>{adminPage=0;loadAdminRecords()};el('adminSearch').oninput=()=>{adminPage=0;loadAdminRecords()};
+ el('adminAdd').onclick=addRecord;el('adminExport').onclick=exportCsv;
+ el('adminImport').onchange=e=>{if(e.target.files[0])importCsv(e.target.files[0]);e.target.value=''};
+ el('adminPrev').onclick=()=>{if(adminPage>0){adminPage--;loadAdminRecords()}};
+ el('adminNext').onclick=()=>{adminPage++;loadAdminRecords()};
+ const adminBtn=document.querySelector('.footer-admin');
+ if(adminBtn){adminBtn.removeAttribute('aria-disabled');adminBtn.style.cursor='pointer';adminBtn.innerHTML='<span>♙</span><b>Admin Login</b><small>Secure access</small>';adminBtn.setAttribute('role','button');adminBtn.tabIndex=0;adminBtn.onclick=showAdmin;adminBtn.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();showAdmin()}}}
+ sb.auth.onAuthStateChange((_event,session)=>{if(!session&& !el('adminModal').classList.contains('hidden')){el('adminPanel').classList.add('hidden')}});
+ setTimeout(loadLiveFinderData,1200);
+})();
