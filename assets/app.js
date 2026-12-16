@@ -157,7 +157,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('.searchwrap'))$('#su
   const {data,error}=await sb.rpc('is_current_user_admin');
   if(error||data!==true){await sb.auth.signOut();el('adminLogin').classList.remove('hidden');el('adminPanel').classList.add('hidden');msg('This account does not have Admin permission.',true);return}
   el('adminLogin').classList.add('hidden');el('adminPanel').classList.remove('hidden');
-  el('adminWelcome').textContent='Signed in: '+( (await sb.auth.getUser()).data.user.email||'Admin');
+  const currentUser=(await sb.auth.getUser()).data.user;el('adminWelcome').textContent='Logged in as '+(currentUser.email||'Admin');el('adminDisplayName').value=currentUser.user_metadata?.display_name||'Admin';
   adminPage=0;await loadAdminRecords();
  }
  async function signIn(){
@@ -182,13 +182,32 @@ document.addEventListener('click',e=>{if(!e.target.closest('.searchwrap'))$('#su
   el('adminRecords').querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>deleteRecord(Number(b.dataset.delete)));
  }
  function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+ let editingRecord=null;
+ function closeEdit(){el('adminEditModal').classList.add('hidden');editingRecord=null}
  async function editRecord(id){
-  const row=adminRows.find(x=>x.id===id);if(!row)return;
-  const raw=prompt('Edit payload JSON:',JSON.stringify(row.payload,null,2));if(raw===null)return;
-  let payload;try{payload=JSON.parse(raw)}catch(e){alert('Invalid JSON. No changes saved.');return}
-  const {error}=await sb.from('app_records').update({payload,updated_at:new Date().toISOString()}).eq('id',id);
-  if(error){alert(error.message);return}await loadAdminRecords();await loadLiveFinderData();
+  const row=adminRows.find(x=>x.id===id);if(!row)return;editingRecord=row;
+  const payload=row.payload||{};el('adminEditTitle').textContent='Edit '+row.record_type+' · #'+row.id;
+  el('adminEditFields').innerHTML=Object.entries(payload).map(([key,value],i)=>{
+   const label=escapeHtml(key.replace(/([A-Z])/g,' $1').replace(/[_-]/g,' ').replace(/^./,c=>c.toUpperCase()));
+   if(value!==null&&typeof value==='object')return '<label class="admin-edit-field admin-edit-wide">'+label+'<textarea data-field="'+i+'" rows="4">'+escapeHtml(JSON.stringify(value,null,2))+'</textarea><small>JSON array/object</small></label>';
+   if(typeof value==='boolean')return '<label class="admin-edit-check"><input data-field="'+i+'" type="checkbox" '+(value?'checked':'')+'> '+label+'</label>';
+   return '<label class="admin-edit-field">'+label+'<input data-field="'+i+'" type="'+(typeof value==='number'?'number':'text')+'" value="'+escapeHtml(value??'')+'"></label>';
+  }).join('')||'<p>No fields found.</p>';
+  el('adminEditMessage').textContent='';el('adminEditModal').classList.remove('hidden');
  }
+ el('adminEditForm').onsubmit=async e=>{
+  e.preventDefault();if(!editingRecord)return;const original=editingRecord.payload||{},payload={};
+  Object.entries(original).forEach(([key,value],i)=>{const input=el('adminEditFields').querySelector('[data-field="'+i+'"]');if(!input)return;
+   if(typeof value==='boolean')payload[key]=input.checked;
+   else if(value!==null&&typeof value==='object'){try{payload[key]=JSON.parse(input.value)}catch(err){el('adminEditMessage').textContent='Invalid JSON in '+key;return}}
+   else if(typeof value==='number')payload[key]=input.value===''?null:Number(input.value);
+   else payload[key]=input.value;
+  });
+  const submit=e.submitter;if(submit)submit.disabled=true;
+  const {error}=await sb.from('app_records').update({payload,updated_at:new Date().toISOString()}).eq('id',editingRecord.id);
+  if(submit)submit.disabled=false;if(error){el('adminEditMessage').textContent=error.message;return}
+  closeEdit();await loadAdminRecords();await loadLiveFinderData();
+ };
  async function addRecord(){
   const type=el('adminType').value,source=prompt('New source ID (unique label):','new-'+Date.now());if(source===null)return;
   const raw=prompt('Enter record payload as JSON:',type==='model'?'{"sku":"","marketingCode":"","searchKeyword":"","brand":"","product":"","warranty":"","modelNameMatches":[]}':type==='warranty'?'{"model":"","product":"","category":"","warranty":""}':'{}');
@@ -219,6 +238,11 @@ document.addEventListener('click',e=>{if(!e.target.closest('.searchwrap'))$('#su
   for(let i=0;i<records.length;i+=100){const {error}=await sb.from('app_records').insert(records.slice(i,i+100));if(error){alert('Import stopped: '+error.message);return}}
   alert('Imported '+records.length+' records.');await loadAdminRecords();await loadLiveFinderData();
  }
+ el('adminEditClose').onclick=closeEdit;el('adminEditCancel').onclick=closeEdit;
+ el('adminAccountToggle').onclick=()=>el('adminAccountMenu').classList.toggle('hidden');
+ el('adminProfileOpen').onclick=()=>{el('adminAccountMenu').classList.add('hidden');el('adminProfileModal').classList.remove('hidden');el('adminProfileMessage').textContent=''};
+ el('adminProfileClose').onclick=()=>el('adminProfileModal').classList.add('hidden');el('adminProfileCancel').onclick=()=>el('adminProfileModal').classList.add('hidden');
+ el('adminProfileForm').onsubmit=async e=>{e.preventDefault();const display_name=el('adminDisplayName').value.trim()||'Admin',password=el('adminNewPassword').value,update={data:{display_name}};if(password){if(password.length<8){el('adminProfileMessage').textContent='Password must be at least 8 characters.';return}update.password=password}const {error}=await sb.auth.updateUser(update);if(error){el('adminProfileMessage').textContent=error.message;return}el('adminProfileMessage').textContent='Profile updated successfully.';el('adminNewPassword').value='';el('adminWelcome').textContent='Logged in as '+display_name};
  el('adminSignIn').onclick=signIn;el('adminPassword').onkeydown=e=>{if(e.key==='Enter')signIn()};
  el('adminClose').onclick=()=>el('adminModal').classList.add('hidden');
  el('adminSignOut').onclick=async()=>{await sb.auth.signOut();el('adminPanel').classList.add('hidden');el('adminLogin').classList.remove('hidden');msg('Signed out.')};

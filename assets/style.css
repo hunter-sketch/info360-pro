@@ -208,3 +208,29 @@ input,select,button{font-family:inherit}
 .dqm-lang{background:#142740!important;border:1px solid #304b68!important;color:#edf5ff!important}
 .dqm-lang small{color:#8de3f0!important}
 .dqm-lang .dqm-message{background:transparent!important;color:#e3edf8!important}
+
+/* Friendly record editor and account menu */
+.admin-account-wrap{position:relative}
+.admin-account{display:flex;align-items:center;gap:9px;background:#102b43;border:1px solid #3a617d;color:#eaf5ff;border-radius:11px;padding:10px 13px;cursor:pointer;font-weight:650}
+.admin-online-dot{width:8px;height:8px;border-radius:50%;background:#45d69a;box-shadow:0 0 0 4px #45d69a22}
+.admin-account-menu{position:absolute;right:0;top:calc(100% + 8px);z-index:20;min-width:205px;padding:7px;background:#10243a;border:1px solid #38536e;border-radius:12px;box-shadow:0 14px 35px #0008}
+.admin-account-menu button{display:block;width:100%;text-align:left;background:transparent;border:0;color:#eaf5ff;padding:11px;border-radius:8px;cursor:pointer}
+.admin-account-menu button:hover{background:#1b3a57}
+.admin-submodal{position:fixed;inset:0;z-index:1100;background:#020817dc;display:grid;place-items:center;padding:18px;overflow:auto}
+.admin-subdialog{width:min(760px,100%);max-height:90vh;overflow:auto;background:#10243b;border:1px solid #41617e;border-radius:18px;padding:22px;color:#eef6ff;box-shadow:0 24px 70px #000b}
+.admin-subhead{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #2e4964;padding-bottom:13px;margin-bottom:16px}
+.admin-subhead small{color:#79dce9;font-size:10px;letter-spacing:1.2px}.admin-subhead h3{margin:5px 0;font-size:20px}
+.admin-subhead>button{background:transparent;border:0;color:#fff;font-size:27px;cursor:pointer}
+.admin-edit-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.admin-edit-field{display:grid;gap:6px;color:#c8d9e9;font-size:12px;font-weight:650}
+.admin-edit-field input,.admin-edit-field textarea,.admin-profile-dialog input{width:100%;box-sizing:border-box;background:#09182a;color:#f3f8ff;border:1px solid #3b5874;border-radius:9px;padding:11px;font:inherit}
+.admin-edit-field textarea{font-family:ui-monospace,monospace;font-size:12px;resize:vertical}
+.admin-edit-field small{color:#8da8c1;font-weight:400}
+.admin-edit-wide{grid-column:1/-1}
+.admin-edit-check{display:flex;align-items:center;gap:9px;color:#dceafa;font-size:13px;padding:10px;background:#142d47;border-radius:9px}
+.admin-form-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
+.admin-form-actions>button[type=submit]{background:#087ca2;color:white;border:0;border-radius:9px;padding:11px 17px;font-weight:750;cursor:pointer}
+.admin-profile-dialog{width:min(460px,100%)}
+.admin-profile-dialog form{display:grid;gap:14px}.admin-profile-dialog label{display:grid;gap:7px;color:#d5e5f4;font-size:13px}
+#adminEditMessage,#adminProfileMessage{color:#7de0ed;font-size:12px;min-height:16px}
+@media(max-width:600px){.admin-edit-fields{grid-template-columns:1fr}.admin-edit-wide{grid-column:auto}.admin-subdialog{padding:16px}.admin-account{max-width:100%;font-size:12px}}
