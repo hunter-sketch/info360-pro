@@ -81,3 +81,73 @@ footer{margin-top:55px;background:#0e2a50;color:#d6e7fb;padding:24px max(4vw,20p
 @media(max-width:900px){.top{align-items:flex-start;flex-wrap:wrap}.top nav{display:none;width:100%;order:3}.top nav.open{display:flex}.menu{display:block}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{padding:34px 28px}}
 @media(max-width:560px){main{padding:0 14px;margin:18px auto}.top{padding:11px 14px}.tiles{grid-template-columns:1fr 1fr;gap:10px}.tile{min-height:150px;padding:13px}.tile b{font-size:13px}.tile small{font-size:11px}.hero{padding:28px 19px;border-radius:18px}.hero h1{font-size:34px}.hero:after{width:90px;height:90px;right:4%;top:7%}.searchwrap{flex-wrap:wrap}.searchwrap input{width:100%;flex-basis:100%}.searchwrap button#searchBtn{min-height:42px;width:100%}.section-title{align-items:flex-start;gap:10px;flex-wrap:wrap}.dqm-toolbar{flex-wrap:wrap}.dqm-toolbar input{flex-basis:100%}.resulthead{align-items:flex-start;gap:8px}.resulthead b{overflow-wrap:anywhere}.warranty-status{align-items:flex-start;flex-direction:column}.footer-contact{flex-direction:column;gap:9px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+
+
+/* Singer Info Advanced — accessible dark navy theme */
+:root{
+  color-scheme:dark;
+  --page:#081426;--surface:#101f35;--surface-2:#142740;--surface-3:#1a304b;
+  --ink:#edf5ff;--muted:#a9bad0;--line:#29415e;--blue:#60a5fa;--cyan:#4dd7e8;
+}
+html{background:var(--page);scroll-behavior:smooth}
+body{background:radial-gradient(ellipse at 50% -20%,#17365b 0%,transparent 52%),var(--page);color:var(--ink)}
+.top{background:rgba(8,20,38,.94);backdrop-filter:blur(16px);border-bottom:1px solid var(--line);box-shadow:0 8px 28px #0005}
+.brand{color:#f2f7ff}.brand em{color:var(--cyan)}.brand small{color:#9eb2ca}
+.nav{color:#bdcbe0}.nav:hover,.nav.active{background:#173b5c;color:#8cecff}
+.menu{background:#17314d;color:#e7f2ff}
+main{color:var(--ink)}
+.hero{background:radial-gradient(circle at 86% 12%,#29c7dc35,transparent 27%),linear-gradient(120deg,#10233d,#123d65 58%,#263b70);border:1px solid #315777}
+.hero p,.hero-foot{color:#d2e2f4}
+.searchwrap{background:#12243b;border:1px solid #35516f}
+.searchwrap input,.fieldsearch input,.dqm-toolbar input{background:transparent;color:#f2f7ff}
+.searchwrap input::placeholder,.fieldsearch input::placeholder,.dqm-toolbar input::placeholder{color:#91a8c2}
+.searchwrap button#searchBtn{background:linear-gradient(135deg,#087fbd,#0e9cae)}
+.suggestions{background:#102139;border:1px solid var(--line);box-shadow:0 18px 42px #0008}
+.suggestion{background:transparent;color:#eaf4ff}.suggestion:hover{background:#1a3553}
+.suggestion small{color:#a8bad0}
+.section-title h2,.paneltop h3{color:#f0f6ff}
+.section-title small,.crumb{color:#9ab0ca}.crumb b{color:#6fd9e8}
+.section-title>span,.muted,.count{color:var(--muted)}
+.tile,.resultcard,.dqm-card,.modelpanel,.toolbar,.dqm-toolbar{
+  background:linear-gradient(155deg,#142740,#101e32);border:1px solid var(--line);color:var(--ink);
+  box-shadow:0 10px 26px #0003
+}
+.tile:hover,.resultcard:hover,.dqm-card:hover{border-color:#39718f;box-shadow:0 14px 30px #0005}
+.tile b,.resulthead b,.model-name{color:#eff7ff!important}
+.tile small,.tile strong,.resultcard p,.dqm-message{color:#b4c5d9}
+.tile i{background:#1b3855!important;color:#78d9ed!important}
+.tdqm{background:linear-gradient(150deg,#182b48,#211f43)!important;color:#f3edff}
+.toolbar,.dqm-toolbar{background:#0e1c30}
+.fieldsearch{background:#142740;border:1px solid #304b68}
+.fieldsearch span{color:#82cfe0}
+.fieldsearch button{color:#b4c7dc}
+.dqm-toolbar input,.dqm-toolbar select,.dqm-toolbar button,.filters select{
+  background:#142740;border:1px solid #35516f;color:#edf5ff
+}
+.dqm-toolbar input:focus,.fieldsearch:focus-within,.searchwrap:focus-within{outline:2px solid #36b9d0;outline-offset:2px}
+.resulthead span,.dqm-tag,.model-meta span{background:#1b3652;color:#a9e9f4}
+.textbtn,.copybtn,.back,#pagination button,#dqmPagination button{
+  background:#173b5b;color:#a8eaff;border:1px solid #2c5876
+}
+.textbtn:hover,.copybtn:hover,.back:hover,#pagination button:hover,#dqmPagination button:hover{background:#205174}
+.detailrow{background:#142740;border:1px solid #2b4562}
+.detailrow b{color:#9db5ce}.detailrow span{color:#eff6ff}
+.datebox{background:#122943;border:1px solid #315674}
+.datebox label{color:#dff5ff}.datebox input{background:#0b1a2d;border:1px solid #45627e;color:#f3f8ff}
+.datebox div,.warranty-periods,.warranty-status{color:#d4e5f5}
+.empty{background:#12243a;color:#b6c8dc;border:1px dashed #35516f}
+.load-error{color:#ff9b9b}
+footer{background:#050e1c;border-top:1px solid #29415e;color:#d8e8f8}
+.footer-brand b{color:#fff}.footer-brand span,.copyright{color:#9eb4cc}
+.footer-contact a{color:#a8eaff}
+.footer-admin{display:flex;align-items:center;gap:10px;padding:9px 13px;border:1px solid #31516e;border-radius:12px;background:#10243a;color:#dcecff}
+.footer-admin .admin-lock{font-size:19px;color:#66d8e8}
+.footer-admin b{display:block;font-size:13px;color:#f3f8ff}
+.footer-admin small{display:block;font-size:10px;color:#a7bdd4}
+.footer-admin em{font-size:10px;font-style:normal;color:#f5c77a;border-left:1px solid #35516f;padding-left:10px}
+#pagination button:disabled,#dqmPagination button:disabled{opacity:.45;cursor:not-allowed}
+input,select,button{font-family:inherit}
+:focus-visible{outline:2px solid #55d9ec!important;outline-offset:3px}
+::selection{background:#17617c;color:white}
+@media(max-width:560px){.footer-admin{width:100%;justify-content:center;flex-wrap:wrap}.copyright{line-height:1.8}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
