@@ -202,3 +202,9 @@ input,select,button{font-family:inherit}
 .admin-record-actions button{font-size:11px;padding:8px 10px}.admin-record-actions .admin-delete{background:#762f3b}
 .admin-pagination{justify-content:center;margin-top:15px;color:#b9c9db;font-size:12px}.admin-pagination button:disabled{opacity:.4}
 @media(max-width:600px){.admin-dialog{padding:15px}.admin-record{align-items:flex-start;flex-direction:column}.admin-record-actions{width:100%}.admin-controls>*{flex:1}.admin-controls select{width:100%}}
+
+
+/* DQM message cards: dark-theme contrast fix */
+.dqm-lang{background:#142740!important;border:1px solid #304b68!important;color:#edf5ff!important}
+.dqm-lang small{color:#8de3f0!important}
+.dqm-lang .dqm-message{background:transparent!important;color:#e3edf8!important}
