@@ -140,7 +140,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('.searchwrap'))$('#su
     sb.from('app_records').select('payload').eq('record_type','warranty').order('id').range(0,999)
    ]);
    if(m.error||w.error)throw m.error||w.error;
-   if(window.DB){DB.models=(m.data||[]).map(x=>x.payload);DB.warrantyRecords=(w.data||[]).map(x=>x.payload);
+   if(typeof DB!=='undefined'){DB.models=(m.data||[]).map(x=>x.payload);DB.warrantyRecords=(w.data||[]).map(x=>x.payload);
     el('modelCount').textContent=DB.models.length.toLocaleString()+' records';
     el('warrantyCount').textContent=DB.warrantyRecords.length.toLocaleString()+' records';
     if(view==='models'||view==='warranty')render();
@@ -172,7 +172,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('.searchwrap'))$('#su
  async function loadAdminRecords(){
   const type=el('adminType').value,q=el('adminSearch').value.trim();
   let query=sb.from('app_records').select('id,record_type,source_id,payload,updated_at',{count:'exact'}).eq('record_type',type).order('id',{ascending:true});
-  if(q)query=query.or('source_id.ilike.%'+q+'%,payload::text.ilike.%'+q+'%');
+  if(q)query=query.ilike('source_id','%'+q+'%');
   const {data,error,count}=await query.range(adminPage*pageSize,(adminPage+1)*pageSize-1);
   if(error){el('adminRecords').textContent=error.message;return}
   adminRows=data||[];adminTotal=count||0;
