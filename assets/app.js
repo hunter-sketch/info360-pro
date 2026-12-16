@@ -170,12 +170,11 @@ document.addEventListener('click',e=>{if(!e.target.closest('.searchwrap'))$('#su
   await checkAdmin();
  }
  async function loadAdminRecords(){
-  const type=el('adminType').value,q=el('adminSearch').value.trim();
-  let query=sb.from('app_records').select('id,record_type,source_id,payload,updated_at',{count:'exact'}).eq('record_type',type).order('id',{ascending:true});
-  if(q)query=query.ilike('source_id','%'+q+'%');
-  const {data,error,count}=await query.range(adminPage*pageSize,(adminPage+1)*pageSize-1);
+  const type=el('adminType').value,q=el('adminSearch').value.trim().toLowerCase();
+  const {data,error}=await sb.from('app_records').select('id,record_type,source_id,payload,updated_at').eq('record_type',type).order('id',{ascending:true}).range(0,4999);
   if(error){el('adminRecords').textContent=error.message;return}
-  adminRows=data||[];adminTotal=count||0;
+  const matches=(data||[]).filter(r=>!q||String(r.source_id||'').toLowerCase().includes(q)||JSON.stringify(r.payload||{}).toLowerCase().includes(q));
+  adminTotal=matches.length;adminRows=matches.slice(adminPage*pageSize,(adminPage+1)*pageSize);
   el('adminRecords').innerHTML=adminRows.map(r=>{const p=r.payload||{};const title=r.record_type==='model'?(p.marketingCode||p.sku||p.searchKeyword):(r.record_type==='warranty'?(p.model||p.product):(p.title||p.model||p.name||p.product||p.message||p.subject));const detail=r.record_type==='model'?[p.sku,p.product,p.brand].filter(Boolean).join(' · '):(r.record_type==='warranty'?[p.product,p.category].filter(Boolean).join(' · '):(r.record_type==='dqm'?(p.message||p.description||p.query||'DQM entry'):'Database row'));return '<article class="admin-record"><div><b>#'+r.id+' · '+escapeHtml(title||('Record '+r.source_id))+'</b><small>'+escapeHtml(detail||('Source ID: '+r.source_id))+' · Updated '+new Date(r.updated_at).toLocaleString()+'</small></div><div class="admin-record-actions"><button data-edit="'+r.id+'">Edit JSON</button><button class="admin-delete" data-delete="'+r.id+'">Delete</button></div></article>'}).join('')||'<p>No records found.</p>';
   el('adminPage').textContent=(adminPage+1)+' / '+Math.max(1,Math.ceil(adminTotal/pageSize))+' · '+adminTotal+' records';
   el('adminPrev').disabled=adminPage===0;el('adminNext').disabled=(adminPage+1)*pageSize>=adminTotal;
