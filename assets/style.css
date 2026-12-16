@@ -183,3 +183,22 @@ input,select,button{font-family:inherit}
  .footer-email{max-width:100%;overflow-wrap:anywhere}
  .footer-bottom{align-items:flex-start;flex-direction:column;gap:4px;padding:12px 0}
 }
+
+
+/* Secure Admin workspace */
+.admin-modal{position:fixed;inset:0;z-index:1000;background:#020817d9;display:grid;place-items:center;padding:18px;overflow:auto}
+.admin-dialog{width:min(920px,100%);max-height:92vh;overflow:auto;background:#0e2037;border:1px solid #35516f;border-radius:18px;padding:22px;color:#edf5ff;box-shadow:0 25px 80px #0009}
+.admin-head,.admin-toolbar,.admin-controls,.admin-record,.admin-record-actions,.admin-pagination{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.admin-head{border-bottom:1px solid #29415e;padding-bottom:14px}.admin-head h2{margin:5px 0}.admin-head small,.admin-hint{color:#9eb4cc;font-size:12px}
+.admin-head button{background:transparent;border:0;color:#fff;font-size:26px;cursor:pointer}
+.admin-login{max-width:420px;margin:24px auto;display:grid;gap:14px}.admin-login label{display:grid;gap:7px;color:#c6d7e9;font-size:13px}
+.admin-login input,.admin-controls input,.admin-controls select{width:100%;min-width:0;background:#09182a;color:#edf5ff;border:1px solid #38536e;border-radius:9px;padding:11px;font:inherit}
+.admin-login button,.admin-controls>button,.admin-record-actions button,.admin-import{background:#126b91;color:#fff;border:0;border-radius:9px;padding:10px 13px;font-weight:700;cursor:pointer}
+.admin-secondary{background:#1b3652!important;color:#c6eaff!important;border:1px solid #38536e!important;border-radius:9px;padding:9px 12px;cursor:pointer}
+.admin-login #adminMessage{min-height:18px;color:#77dce9;font-size:12px}.admin-login #adminMessage.error{color:#ff9c9c}
+.admin-controls{justify-content:flex-start;flex-wrap:wrap;margin-top:18px}.admin-controls select{width:auto}.admin-controls input{flex:1;min-width:160px}
+.admin-import{position:relative;overflow:hidden}.admin-import input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.admin-records{display:grid;gap:8px;margin-top:14px}.admin-record{background:#132943;border:1px solid #2d4966;border-radius:10px;padding:11px 13px}.admin-record b{font-size:13px}.admin-record small{display:block;color:#9fb4ca;margin-top:4px;font-size:10px}
+.admin-record-actions button{font-size:11px;padding:8px 10px}.admin-record-actions .admin-delete{background:#762f3b}
+.admin-pagination{justify-content:center;margin-top:15px;color:#b9c9db;font-size:12px}.admin-pagination button:disabled{opacity:.4}
+@media(max-width:600px){.admin-dialog{padding:15px}.admin-record{align-items:flex-start;flex-direction:column}.admin-record-actions{width:100%}.admin-controls>*{flex:1}.admin-controls select{width:100%}}
