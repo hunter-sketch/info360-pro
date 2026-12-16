@@ -157,7 +157,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('.searchwrap'))$('#su
   const {data,error}=await sb.rpc('is_current_user_admin');
   if(error||data!==true){await sb.auth.signOut();el('adminLogin').classList.remove('hidden');el('adminPanel').classList.add('hidden');msg('This account does not have Admin permission.',true);return}
   el('adminLogin').classList.add('hidden');el('adminPanel').classList.remove('hidden');
-  el('adminWelcome').textContent='Signed in: '+( (await sb.auth.getUser()).data.user.email||'Admin');
+  ensureProfileMenu();await refreshProfile();
   adminPage=0;await loadAdminRecords();
  }
  async function signIn(){
@@ -182,12 +182,71 @@ document.addEventListener('click',e=>{if(!e.target.closest('.searchwrap'))$('#su
   el('adminRecords').querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>deleteRecord(Number(b.dataset.delete)));
  }
  function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+ function ensureEditModal(){
+  if(el('recordEditModal'))return;
+  const modal=document.createElement('div');modal.id='recordEditModal';modal.className='record-edit-modal hidden';modal.innerHTML='<div class="record-edit-dialog"><div class="record-edit-head"><div><small>DATABASE MANAGEMENT</small><h3 id="recordEditTitle">Edit record</h3><p>Update each field below, then save your changes.</p></div><button type="button" id="recordEditClose" aria-label="Close">×</button></div><form id="recordEditForm"><div id="recordEditFields" class="record-edit-fields"></div><div class="record-edit-actions"><span id="recordEditError" role="status"></span><button type="button" class="admin-secondary" id="recordEditCancel">Cancel</button><button type="submit" id="recordEditSave">Save Changes</button></div></form></div>';
+  document.body.appendChild(modal);
+  el('recordEditClose').onclick=el('recordEditCancel').onclick=()=>modal.classList.add('hidden');
+  modal.addEventListener('click',e=>{if(e.target===modal)modal.classList.add('hidden')});
+ }
+ function fieldLabel(k){return k.replace(/([A-Z])/g,' $1').replace(/[_-]/g,' ').replace(/^./,s=>s.toUpperCase())}
  async function editRecord(id){
   const row=adminRows.find(x=>x.id===id);if(!row)return;
-  const raw=prompt('Edit payload JSON:',JSON.stringify(row.payload,null,2));if(raw===null)return;
-  let payload;try{payload=JSON.parse(raw)}catch(e){alert('Invalid JSON. No changes saved.');return}
-  const {error}=await sb.from('app_records').update({payload,updated_at:new Date().toISOString()}).eq('id',id);
-  if(error){alert(error.message);return}await loadAdminRecords();await loadLiveFinderData();
+  ensureEditModal();
+  const payload=row.payload&&typeof row.payload==='object'?row.payload:{};
+  el('recordEditTitle').textContent='Edit '+(row.record_type==='model'?'Model':row.record_type==='warranty'?'Warranty':row.record_type==='dqm'?'DQM':'Database')+' · #'+row.id;
+  el('recordEditError').textContent='';
+  const keys=Object.keys(payload);
+  el('recordEditFields').innerHTML=keys.map((k,i)=>{
+   const v=payload[k],id='editField'+i,label=fieldLabel(k);
+   if(v!==null&&typeof v==='object')return '<label class="record-edit-field record-edit-wide"><span>'+escapeHtml(label)+'</span><small>Structured data (JSON)</small><textarea data-key="'+escapeHtml(k)+'" data-kind="json" rows="5">'+escapeHtml(JSON.stringify(v,null,2))+'</textarea></label>';
+   return '<label class="record-edit-field"><span>'+escapeHtml(label)+'</span><input data-key="'+escapeHtml(k)+'" data-kind="'+(typeof v)+'" type="'+(typeof v==='number'?'number':'text')+'" value="'+escapeHtml(v??'')+'"></label>';
+  }).join('')||'<p>No editable fields found in this record.</p>';
+  const modal=el('recordEditModal');modal.classList.remove('hidden');
+  el('recordEditForm').onsubmit=async e=>{
+   e.preventDefault();const btn=el('recordEditSave');btn.disabled=true;btn.textContent='Saving…';el('recordEditError').textContent='';
+   const updated={...payload};
+   try{
+    el('recordEditFields').querySelectorAll('[data-key]').forEach(input=>{
+     const k=input.dataset.key,kind=input.dataset.kind;
+     if(kind==='json')updated[k]=JSON.parse(input.value);
+     else if(kind==='number')updated[k]=input.value===''?null:Number(input.value);
+     else if(kind==='boolean')updated[k]=input.value==='true';
+     else updated[k]=input.value;
+    });
+   }catch(err){el('recordEditError').textContent='Invalid JSON in structured field: '+err.message;btn.disabled=false;btn.textContent='Save Changes';return}
+   const {error}=await sb.from('app_records').update({payload:updated,updated_at:new Date().toISOString()}).eq('id',id);
+   btn.disabled=false;btn.textContent='Save Changes';
+   if(error){el('recordEditError').textContent=error.message;return}
+   modal.classList.add('hidden');msg('Record updated successfully.');await loadAdminRecords();await loadLiveFinderData();
+  };
+ }
+ function ensureProfileMenu(){
+  if(el('adminProfileArea'))return;
+  const area=document.createElement('div');area.id='adminProfileArea';area.className='admin-profile-area';
+  area.innerHTML='<button type="button" id="adminProfileToggle" class="admin-profile-toggle"><span class="admin-avatar">A</span><span class="admin-profile-copy"><b>Logged in as</b><small id="adminProfileEmail">Admin account</small></span><span class="admin-profile-chevron">⌄</span></button><div id="adminProfileMenu" class="admin-profile-menu hidden"><button type="button" id="adminEditProfile">Edit Profile</button><button type="button" id="adminChangePassword">Change Password</button><button type="button" id="adminProfileSignOut">Sign out</button></div>';
+  el('adminPanel').appendChild(area);
+  el('adminProfileToggle').onclick=()=>el('adminProfileMenu').classList.toggle('hidden');
+  el('adminEditProfile').onclick=async()=>{
+   const {data:{user}}=await sb.auth.getUser();const current=user?.user_metadata?.full_name||'';
+   const name=prompt('Display name:',current);if(name===null)return;
+   const {error}=await sb.auth.updateUser({data:{...user.user_metadata,full_name:name.trim()}});
+   if(error){alert(error.message);return}await refreshProfile();el('adminProfileMenu').classList.add('hidden');msg('Profile updated.');
+  };
+  el('adminChangePassword').onclick=async()=>{
+   const password=prompt('Enter a new password (at least 8 characters):');if(password===null)return;
+   if(password.length<8){alert('Use at least 8 characters.');return}
+   const {error}=await sb.auth.updateUser({password});if(error){alert(error.message);return}
+   el('adminProfileMenu').classList.add('hidden');msg('Password updated successfully.');
+  };
+  el('adminProfileSignOut').onclick=()=>el('adminSignOut').click();
+ }
+ async function refreshProfile(){
+  const {data:{user}}=await sb.auth.getUser();if(!user)return;
+  const label=user.user_metadata?.full_name||user.email||'Admin';
+  el('adminWelcome').textContent='Signed in: '+(user.email||'Admin');
+  el('adminProfileEmail').textContent=label+(user.email?' · '+user.email:'');
+  el('adminProfileToggle').querySelector('.admin-avatar').textContent=(label.trim()[0]||'A').toUpperCase();
  }
  async function addRecord(){
   const type=el('adminType').value,source=prompt('New source ID (unique label):','new-'+Date.now());if(source===null)return;
