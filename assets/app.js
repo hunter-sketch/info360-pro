@@ -1,3 +1,4 @@
+const finderRecordIds=new WeakMap();
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 let DB={},DQM={},view='dashboard',rows=[],page=0,filtered=[],chosen=null,dqmPage=0,dqmFiltered=[],DQM_CACHE=null;
 const cfg={models:['Model Finder',['Model']],warranty:['Warranty Finder',['Model & Warranty']],centers:['Service Centers',['17 Service Center']],shops:['Shop Address',['Area Maps & Shop Address']],charges:['Service Charge',['Service Charge']],problems:['Sirius Problems',['Sirius Problems','Sirius Problem']],codes:['Shop Codes',['Shop Code']],all:['All Information',null],dqm:['DQM Message',null]};
@@ -270,7 +271,6 @@ document.addEventListener('click',e=>{if(!e.target.closest('.searchwrap'))$('#su
  let adminPage=0,adminRows=[],adminTotal=0;
  const pageSize=25;
  const msg=(s,bad=false)=>{el('adminMessage').textContent=s;el('adminMessage').className=bad?'error':''};
- const finderRecordIds=new WeakMap();
  async function fetchAllFinderRecords(type){
   const rows=[];let from=0,batchSize=1000;
   while(true){
