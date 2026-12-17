@@ -168,19 +168,6 @@ for i, r in enumerate(wsc.iter_rows(values_only=True), 1):
     rec["note"] = s(r[5]); chg.append(rec)
 dump("service_charge", chg); counts["service_charge"] = len(chg)
 
-# ---- Sirius Problems + hidden 'Sirius Problem' (overlaps are labelled, not removed) ----
-sir = [{"id": s(r[0]), "application": s(r[1]), "issue": s(r[2]), "bn": s(r[3]), "group": "", "overlap": "", "source": "Sirius Problems"}
-       for r in rows("Sirius Problems")[1:] if s(r[0])]
-vis = {}
-for x in sir: vis.setdefault(norm(x["application"]), x["id"])
-cur, ov = "", 0
-for r in rows("Sirius Problem"):
-    if not s(r[0]) and s(r[1]) and not s(r[2]): cur = s(r[1]); continue
-    if s(r[0]) == "No": continue
-    o = vis.get(norm(r[1]), ""); ov += bool(o)
-    sir.append({"id": "#" + s(r[0]), "application": s(r[1]), "issue": "", "bn": s(r[2]), "group": cur, "overlap": o, "source": "Sirius Problem (hidden sheet)"})
-issues.append(f"Sirius: {ov} hidden-sheet entries have the same English text as an entry in Sirius Problems (kept, labelled 'Also in')")
-dump("sirius", sir); counts["sirius"] = len(sir)
 
 # ---- Links: only allow-listed public domains, only when approved; real URL is the cell hyperlink ----
 links = []
@@ -203,9 +190,8 @@ dump("policy", pol); counts["policy"] = len(pol)
 
 status = {"Warranty Policy (content/warranty_policy.tsv)": "published", "17 Service Center": "published (phones/emails only if approved in config.json)",
           "Model & Warranty": "published; also used as warranty fallback for models", "Area Maps & Shop Address": "published", "Service Charge": "published (Paid Job only if approved)",
-          "Model": "published", "Model Name list (content/model_name.json)": "merged into models", "Sirius Problems": "published", "Shop Code": "merged into shops",
+          "Model": "published", "Model Name list (content/model_name.json)": "merged into models", "Shop Code": "merged into shops",
           "Number": "NOT published: staff names and mobile numbers", "🔗Link": "hidden sheet; internal portals; only allow-listed public domains, off by default",
-          "Sirius Problem": "hidden sheet; published as extra Sirius records"}
 digest = hashlib.sha256(SRC.read_bytes()).hexdigest(); now = datetime.datetime.now(datetime.timezone.utc)
 meta = {"version": now.strftime("%Y.%m.%d") + "-" + digest[:6], "generated": now.isoformat(timespec="seconds"),
         "source_sha256": digest, "counts": counts, "sheets": status, "issue_count": len(issues)}
