@@ -30,6 +30,9 @@
 <button class="tile tviolet" data-nav="warranty"><i>◷</i><b>Warranty Finder</b><small>Check product warranty & expiry</small><strong id="warrantyCount">Loading…</strong></button>
 <button class="tile tgreen" data-nav="centers"><i>⌖</i><b>Service Centers</b><small>Find service locations</small><strong id="centerCount">Loading…</strong></button>
 <button class="tile tnavy" data-nav="all"><i>✦</i><b>All Information</b><small>Search across available sections</small><strong>Explore database</strong></button>
+<button class="tile tviolet" data-nav="shop-address"><i>⌖</i><b>Shop Address</b><small>Shop location information</small><strong>Under Development</strong></button>
+<button class="tile tgreen" data-nav="service-charge"><i>৳</i><b>Service Charge</b><small>Service charge information</small><strong>Under Development</strong></button>
+<button class="tile tblue" data-nav="shop-codes"><i>⌗</i><b>Shop Codes</b><small>Shop code information</small><strong>Under Development</strong></button>
 <button class="tile tdqm" data-nav="dqm"><i>✉</i><b>DQM Messages</b><small>Search Bangla & English messages</small><strong id="dqmCountTile">Loading…</strong></button>
 </div>
 </section>
@@ -38,6 +41,20 @@
 <div class="section-title"><div><small>SEARCH WORKSPACE</small><h2 id="sectionTitle">Model Finder</h2></div><button class="back" id="back">← Dashboard</button></div>
 <div class="toolbar"><div class="fieldsearch"><span>⌕</span><input id="sectionSearch" placeholder="Start typing to search..."><button id="clear" aria-label="Clear search">×</button></div><span id="count" class="count"></span></div>
 <div id="filters" class="filters"></div><div id="modelPanel" class="modelpanel hidden"></div><div id="results" class="results"></div><div id="pagination"></div>
+</section>
+<section id="maintenanceWorkspace" class="hidden">
+ <div class="crumb"><span>SINGER INFO</span> / <b id="maintenanceSectionName">Information Update</b></div>
+ <div class="maintenance-card">
+  <div class="maintenance-icon" aria-hidden="true">⚙</div>
+  <div class="maintenance-eyebrow">INFORMATION UPDATE IN PROGRESS</div>
+  <h2>এই পেজে বর্তমানে কাজ চলছে</h2>
+  <p>আমরা তথ্যগুলো যাচাই ও আপডেট করার কাজ করছি।</p>
+  <div class="maintenance-divider"></div>
+  <h3>শীঘ্রই ফিরে আসছে আরও সম্পূর্ণ তথ্য!</h3>
+  <p>আপডেট সম্পন্ন হলে আপনি এই পেজে নির্ভুল, সম্পূর্ণ ও হালনাগাদ তথ্য দেখতে পাবেন।</p>
+  <span class="maintenance-status">UNDER DEVELOPMENT</span>
+  <button class="back maintenance-back" onclick="document.querySelector('[data-nav=dashboard]').click()">← Dashboard</button>
+ </div>
 </section>
 <section id="dqmWorkspace" class="hidden">
 <div class="crumb"><span>SINGER INFO</span> / <b>DQM Messages</b></div>
@@ -81,5 +98,5 @@
  </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="assets/app.js?v=20261218-14"></script>
+<script src="assets/app.js?v=20261218-15"></script>
 </body></html>
