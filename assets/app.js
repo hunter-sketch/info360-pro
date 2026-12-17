@@ -16,9 +16,30 @@ function setView(v){
  if(v==='dqm'){renderDqm();return}
  $('#sectionName').textContent=cfg[v][0];$('#sectionTitle').textContent=cfg[v][0];rows=getRows(v);render();
 }
+function searchableModels(){
+ const records=(DB.models||[]).map(m=>({...m,modelNameMatches:[...(m.modelNameMatches||[])]}));
+ const byCode=new Map(),byMaterial=new Map();
+ records.forEach(m=>{
+  const code=clean(m.marketingCode).toLowerCase();if(code&&!byCode.has(code))byCode.set(code,m);
+  (m.modelNameMatches||[]).forEach(x=>{const material=clean(x.material).toLowerCase();if(material&&!byMaterial.has(material))byMaterial.set(material,m)});
+ });
+ (DB.modelNameSource||[]).forEach(source=>{
+  const code=clean(source.marketingCode).toLowerCase(),material=clean(source.material).toLowerCase();
+  let match=(code&&byCode.get(code))||(material&&byMaterial.get(material));
+  const item={material:source.material,marketingCode:source.marketingCode,materialDescription:source.materialDescription};
+  if(match){
+   const exists=match.modelNameMatches.some(x=>clean(x.material).toLowerCase()===material&&clean(x.marketingCode).toLowerCase()===code);
+   if(!exists)match.modelNameMatches.push(item);
+  }else{
+   const virtual={sku:'',material:source.material,marketingCode:source.marketingCode,searchKeyword:source.marketingCode,warranty:null,product:null,brand:'',modelNameMatches:[item],modelNameMatchCount:1,sourceOnly:true};
+   records.push(virtual);if(code)byCode.set(code,virtual);if(material)byMaterial.set(material,virtual);
+  }
+ });
+ return records;
+}
 function modelCards(){
  let q=clean($('#sectionSearch').value).toLowerCase();
- let records=(DB.models||[]).filter(m=>[m.sku,m.marketingCode,m.searchKeyword,m.warranty,m.product,m.brand,...(m.modelNameMatches||[]).flatMap(x=>[x.material,x.marketingCode,x.materialDescription])].map(clean).join(' ').toLowerCase().includes(q));
+ let records=searchableModels().filter(m=>[m.sku,m.material,m.marketingCode,m.searchKeyword,m.warranty,m.product,m.brand,...(m.modelNameMatches||[]).flatMap(x=>[x.material,x.marketingCode,x.materialDescription])].map(clean).join(' ').toLowerCase().includes(q));
  const brand=$('#brandFilter')?.value||'',product=$('#productFilter')?.value||'';
  if(brand)records=records.filter(m=>clean(m.brand).toLowerCase()===brand.toLowerCase());
  if(product)records=records.filter(m=>clean(m.product).toLowerCase()===product.toLowerCase());
@@ -27,7 +48,7 @@ function modelCards(){
 function render(){
  if(view==='models'){
   const oldBrand=$('#brandFilter')?.value||'',oldProduct=$('#productFilter')?.value||'';modelCards();$('#count').textContent=filtered.length.toLocaleString()+' models';
-  let brands=[...new Set((DB.models||[]).map(m=>clean(m.brand)).filter(Boolean))].sort(),products=[...new Set((DB.models||[]).map(m=>clean(m.product)).filter(Boolean))].sort();
+  let brands=[...new Set(searchableModels().map(m=>clean(m.brand)).filter(Boolean))].sort(),products=[...new Set(searchableModels().map(m=>clean(m.product)).filter(Boolean))].sort();
   $('#filters').innerHTML=`<select id="brandFilter"><option value="">All brands</option>${brands.map(x=>`<option>${esc(x)}</option>`).join('')}</select><select id="productFilter"><option value="">All products</option>${products.map(x=>`<option>${esc(x)}</option>`).join('')}</select>`;
   $('#brandFilter').value=oldBrand;$('#productFilter').value=oldProduct;
   $('#brandFilter').onchange=()=>{page=0;render()};$('#productFilter').onchange=()=>{page=0;render()};
@@ -41,7 +62,7 @@ function render(){
  }
  const shown=filtered.slice(page*30,(page+1)*30);
  $('#results').innerHTML=shown.map((r,i)=>{
-  if(view==='models'){let m=r.model,name=(m.modelNameMatches||[]).map(x=>x.materialDescription).filter(Boolean).slice(0,2).join(' / ');return `<article class="resultcard"><div class="resulthead"><b class="model-name">${esc(name||m.marketingCode||m.sku||'Model record')}</b><span>${esc(m.brand||'Brand not listed')}</span></div><p>${esc([m.product,m.marketingCode,m.sku].filter(Boolean).join(' · '))}</p><div class="model-meta"><span>SKU: ${esc(m.sku||'Not Available')}</span><span>Warranty: ${esc(m.warranty||'Not Available')}</span></div><button class="textbtn" data-detail="${page*30+i}">View model & warranty details ↗</button></article>`}
+  if(view==='models'){let m=r.model,name=(m.modelNameMatches||[]).map(x=>x.materialDescription).filter(Boolean).slice(0,2).join(' / ');return `<article class="resultcard"><div class="resulthead"><b class="model-name">${esc(name||m.marketingCode||m.sku||'Model record')}</b><span>${esc(m.brand||'Brand not listed')}</span></div><p>${esc([m.product,m.marketingCode,m.sku].filter(Boolean).join(' · '))}</p><div class="model-meta"><span>SKU: ${esc(m.sku||'Not Available')}</span><span>Material: ${esc(m.material||m.modelNameMatches?.[0]?.material||'Not Available')}</span><span>Warranty: ${esc(m.warranty||'Not Available')}</span></div><button class="textbtn" data-detail="${page*30+i}">View model & warranty details ↗</button></article>`}
   if(view==='warranty'){let w=r.warrantyRecord;return `<article class="resultcard"><div class="resulthead"><b class="model-name">${esc(w.model||'Model not listed')}</b><span>${esc(w.category||'')}</span></div><p>${esc(w.product||'Product details not available')}</p><div class="model-meta"><span>Warranty: ${esc(w.warranty||'Not Available')}</span></div><button class="textbtn" data-detail="${page*30+i}">View product & check warranty ↗</button></article>`}
   let vals=r.values.filter(x=>clean(x));return `<article class="resultcard"><div class="resulthead"><b>${esc(vals[1]||vals[0]||r.sheet)}</b><span>${esc(r.sheet)}</span></div><p>${esc(vals.slice(2).join(' · '))}</p><button class="textbtn" data-detail="${page*30+i}">View details ↗</button></article>`;
  }).join('')||'<div class="empty">No matching information found. Try another keyword.</div>';
@@ -88,9 +109,9 @@ function fallbackCopy(text){let t=document.createElement('textarea');t.value=tex
 function toast(t){let n=$('#toast');if(!n){n=document.createElement('div');n.id='toast';n.className='toast';document.body.appendChild(n)}n.textContent=t;n.classList.add('show');setTimeout(()=>n.classList.remove('show'),1500)}
 function suggestions(){
  let q=clean($('#globalSearch').value).toLowerCase(),box=$('#suggestions');if(!q){box.classList.add('hidden');return}
- let matches=(DB.models||[]).filter(m=>[m.sku,m.marketingCode,m.searchKeyword,m.product,m.brand,...(m.modelNameMatches||[]).flatMap(x=>[x.material,x.materialDescription])].map(clean).join(' ').toLowerCase().includes(q)).slice(0,10);
+ let matches=searchableModels().filter(m=>[m.sku,m.material,m.marketingCode,m.searchKeyword,m.product,m.brand,...(m.modelNameMatches||[]).flatMap(x=>[x.material,x.marketingCode,x.materialDescription])].map(clean).join(' ').toLowerCase().includes(q)).slice(0,10);
  box.innerHTML=matches.map((m,i)=>`<button class="suggestion" data-suggest="${i}"><b>${esc(m.modelNameMatches?.[0]?.materialDescription||m.marketingCode||m.sku)}</b><small>${esc([m.brand,m.product,m.marketingCode,m.sku].filter(Boolean).join(' · '))}</small></button>`).join('')||'<div class="empty">No matching models</div>';box.classList.remove('hidden');
- $$('[data-suggest]').forEach(b=>b.onclick=()=>{let m=matches[+b.dataset.suggest];setView('models');$('#sectionSearch').value=m.marketingCode||m.sku;render();let r=filtered.find(x=>x.model===m);if(r)showDetail(r)});
+ $$('[data-suggest]').forEach(b=>b.onclick=()=>{let m=matches[+b.dataset.suggest];setView('models');$('#sectionSearch').value=m.marketingCode||m.sku;render();let r=filtered.find(x=>clean(x.model?.marketingCode).toLowerCase()===clean(m.marketingCode).toLowerCase()&&clean(x.model?.material||x.model?.modelNameMatches?.[0]?.material).toLowerCase()===clean(m.material||m.modelNameMatches?.[0]?.material).toLowerCase());if(r)showDetail(r)});
 }
 function dqmEntries(){
  if(DQM_CACHE)return DQM_CACHE;
