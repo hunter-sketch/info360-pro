@@ -275,3 +275,34 @@ input,select,button{font-family:inherit}
  .warranty-status{align-items:flex-start;flex-direction:column}
  .status{white-space:normal}
 }
+
+
+/* Product details: visible dark close control and clearer expiry breakdown */
+.paneltop button#closePanel{
+  width:42px;height:42px;min-width:42px;
+  display:grid;place-items:center;
+  align-self:flex-start;
+  border:1px solid #3c7898;
+  border-radius:11px;
+  background:linear-gradient(135deg,#173b58,#1b536d);
+  color:#e8f8ff;
+  font-size:25px;font-weight:700;line-height:1;
+  box-shadow:0 5px 14px #061a2b66;
+  transition:background .18s ease,transform .18s ease,border-color .18s ease;
+}
+.paneltop button#closePanel:hover{
+  background:linear-gradient(135deg,#205778,#14758a);
+  border-color:#62c8df;
+  transform:translateY(-1px);
+}
+.warranty-status{align-items:center!important;flex-direction:row!important;gap:16px}
+.warranty-status>div{flex:1;min-width:0}
+.warranty-status>div>b{display:block;font-size:15px;line-height:1.4;font-weight:850}
+.warranty-status small{font-size:13px;line-height:1.55;font-weight:600;color:#c5d8eb}
+.warranty-status .status{font-size:13px;padding:8px 12px;flex:0 0 auto}
+@media(max-width:560px){
+ .warranty-status{align-items:center!important;flex-direction:row!important;flex-wrap:wrap}
+ .warranty-status>div{flex:1 1 180px}
+ .warranty-status .status{margin-left:auto}
+ .warranty-status small{font-size:12px}
+}
