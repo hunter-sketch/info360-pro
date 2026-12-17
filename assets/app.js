@@ -158,8 +158,9 @@ function wireDate(text){
    const {data:{user}}=await sb.auth.getUser();if(!user)return;
    const {data:allowed,error}=await sb.rpc('is_current_user_admin');
    if(error||allowed!==true)return;
-   const button=document.createElement('button');button.type='button';button.id='inlineAdminEdit';button.className='copybtn inline-admin-edit';button.textContent='✎ Edit model & warranty (Admin)';
-   const actions=panel.querySelector('.detail-actions');if(actions)actions.appendChild(button);
+   const actions=panel.querySelector('.paneltop-actions');if(!actions)return;
+   const button=document.createElement('button');button.type='button';button.id='inlineAdminEdit';button.className='copybtn inline-admin-edit';button.textContent='✎ Edit';button.title='Edit this model and its warranty';
+   actions.insertBefore(button,actions.querySelector('#closePanel'));
    const warrantyObject=warrantyRef&&warrantyRef.type==='warranty'?(finderRecordIds.get(warranty)?.id===warrantyRef.id?warranty:linkedWarranty):null;
    button.addEventListener('click',()=>openInlineRecordEditor(model,warrantyObject,modelRef,warrantyRef));
   }catch(error){console.warn('Inline admin permission check failed.',error)}
@@ -212,7 +213,7 @@ function showDetail(r){
   let linkedWarranty=(DB.warrantyRecords||[]).find(x=>warrantyKeys.includes(clean(x.model).toLowerCase().replace(/[^a-z0-9]/g,'')));
   let warrantyText=w.warranty||m.warranty||linkedWarranty?.warranty||'';
   let details=[['SKU',m.sku],['Marketing Code',m.marketingCode],['Search Keyword',m.searchKeyword],['Brand',m.brand],['Product',m.product],['Category',w.category],['Model',w.model],['Material',matches.map(x=>x.material).filter(Boolean).join(', ')],['Model Description',matches.map(x=>x.materialDescription).filter(Boolean).join(' / ')]].filter(x=>clean(x[1]));
-  $('#modelPanel').innerHTML=`<div class="paneltop"><div><small class="detail-eyebrow">WARRANTY DETAILS</small><h3>${esc(title)}</h3><p>${esc([m.brand||'',m.product||w.product||'',w.category||''].filter(Boolean).join(' · '))}</p></div><button id="closePanel">×</button></div><div class="detailgrid">${details.map(x=>`<div class="detailrow"><b>${esc(x[0])}</b><span>${esc(x[1])}</span></div>`).join('')}${!details.length?`<div class="detailrow"><b>Model</b><span>${esc(w.model||'Not Available')}</span></div>`:''}<div class="detailrow warranty-detailrow"><b>Warranty Coverage</b><span>${esc(warrantyText||'Not Available')}</span></div></div>${datePanel(warrantyText)}<div class="detail-actions"><button class="copybtn" id="copyModel">Copy product information</button></div>`;
+  $('#modelPanel').innerHTML=`<div class="paneltop"><div><small class="detail-eyebrow">WARRANTY DETAILS</small><h3>${esc(title)}</h3><p>${esc([m.brand||'',m.product||w.product||'',w.category||''].filter(Boolean).join(' · '))}</p></div><div class="paneltop-actions"><button id="closePanel" aria-label="Close warranty details" title="Close">×</button></div></div><div class="detailgrid">${details.map(x=>`<div class="detailrow"><b>${esc(x[0])}</b><span>${esc(x[1])}</span></div>`).join('')}${!details.length?`<div class="detailrow"><b>Model</b><span>${esc(w.model||'Not Available')}</span></div>`:''}<div class="detailrow warranty-detailrow"><b>Warranty Coverage</b><span>${esc(warrantyText||'Not Available')}</span></div></div>${datePanel(warrantyText)}<div class="detail-actions"><button class="copybtn" id="copyModel">Copy product information</button></div>`;
   wireDate(warrantyText);
   addInlineAdminEdit(m,w,linkedWarranty);
   $('#copyModel').onclick=()=>copyText([...details.map(x=>x.join(': ')),`Warranty: ${warrantyText}`].join('\n'));
