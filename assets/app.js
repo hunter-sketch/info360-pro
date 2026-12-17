@@ -19,7 +19,6 @@ function ensureMaintenanceDashboardTiles(){
   button.innerHTML='<i>'+icon+'</i><b>'+title+'</b><small>'+description+'</small><strong>Under Development</strong>';
   const dqm=grid.querySelector('[data-nav="dqm"]');
   grid.insertBefore(button,dqm||null);
-  button.addEventListener('click',()=>setView(key));
  });
 }
 ensureMaintenanceDashboardTiles();
