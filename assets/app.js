@@ -205,14 +205,21 @@ document.addEventListener('click',e=>{if(!e.target.closest('.searchwrap'))$('#su
  let adminPage=0,adminRows=[],adminTotal=0;
  const pageSize=25;
  const msg=(s,bad=false)=>{el('adminMessage').textContent=s;el('adminMessage').className=bad?'error':''};
+ async function fetchAllFinderRecords(type){
+  const rows=[];let from=0,batchSize=1000;
+  while(true){
+   const {data,error}=await sb.from('app_records').select('payload').eq('record_type',type).order('id').range(from,from+batchSize-1);
+   if(error)throw error;
+   const batch=data||[];rows.push(...batch);
+   if(batch.length<batchSize)break;
+   from+=batchSize;
+  }
+  return rows;
+ }
  async function loadLiveFinderData(){
   try{
-   const [m,w]=await Promise.all([
-    sb.from('app_records').select('payload').eq('record_type','model').order('id').range(0,4999),
-    sb.from('app_records').select('payload').eq('record_type','warranty').order('id').range(0,999)
-   ]);
-   if(m.error||w.error)throw m.error||w.error;
-   if(typeof DB!=='undefined'){DB.models=(m.data||[]).map(x=>x.payload);DB.warrantyRecords=(w.data||[]).map(x=>x.payload);
+   const [models,warranties]=await Promise.all([fetchAllFinderRecords('model'),fetchAllFinderRecords('warranty')]);
+   if(typeof DB!=='undefined'){DB.models=models.map(x=>x.payload);DB.warrantyRecords=warranties.map(x=>x.payload);
     el('modelCount').textContent=DB.models.length.toLocaleString()+' records';
     el('warrantyCount').textContent=DB.warrantyRecords.length.toLocaleString()+' records';
     if(view==='models'||view==='warranty')render();
