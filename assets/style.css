@@ -364,3 +364,34 @@ input,select,button{font-family:inherit}
 .inline-remove-field{justify-self:end;border:0;background:transparent;color:#f39ba5;font-size:11px;font-weight:700;cursor:pointer;padding:3px 0}
 .inline-record-editor .inline-editor-note{margin:8px 0 14px}
 @media(max-width:650px){.inline-visual-fields{grid-template-columns:1fr}.inline-field-section{padding:10px}.inline-field-section-head{align-items:flex-start}}
+
+
+/* Normalize the inline Admin Edit control beside Close */
+.paneltop-actions .inline-admin-edit{
+  box-sizing:border-box!important;
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:76px!important;
+  min-width:76px!important;
+  height:42px!important;
+  min-height:42px!important;
+  padding:0 10px!important;
+  margin:0!important;
+  font-size:13px!important;
+  line-height:1!important;
+  font-weight:800!important;
+  border-radius:11px!important;
+  white-space:nowrap!important;
+}
+@media(max-width:560px){
+  .paneltop-actions .inline-admin-edit{
+    width:68px!important;
+    min-width:68px!important;
+    height:38px!important;
+    min-height:38px!important;
+    padding:0 8px!important;
+    font-size:12px!important;
+    border-radius:10px!important;
+  }
+}
