@@ -9,7 +9,9 @@ function clearWorkspace(){
  $('#sectionSearch').value='';$('#modelPanel').classList.add('hidden');$('#results').innerHTML='';$('#filters').innerHTML='';$('#count').textContent='';$('#dqmSearch').value='';$('#dqmCategory').value='';$('#dqmResults').innerHTML='';$('#dqmCount').textContent='';$('#dqmPagination').innerHTML='';$('#pagination').innerHTML='';$('#globalSearch').value='';$('#suggestions').classList.add('hidden');
 }
 function setView(v){
- view=v;page=0;dqmPage=0;chosen=null;clearWorkspace();
+ view=v;
+ if(location.hash!=='#'+v)history.replaceState(null,'',location.pathname+location.search+'#'+v);
+ page=0;dqmPage=0;chosen=null;clearWorkspace();
  $('#home').classList.toggle('hidden',v!=='dashboard');$('#workspace').classList.toggle('hidden',v==='dashboard'||v==='dqm');$('#dqmWorkspace').classList.toggle('hidden',v!=='dqm');
  $$('[data-nav]').forEach(b=>b.classList.toggle('active',b.dataset.nav===v));$('#nav').classList.remove('open');
  if(v==='dashboard')return;
@@ -73,11 +75,11 @@ function render(){
 function parseWarranty(text){
  let s=clean(text),out=[],re=/(\d+(?:\.\d+)?)\s*(years?|yrs?|months?|mos?)\s*([^,&;\n]*)/ig,m,lastEnd=0;
  while((m=re.exec(s))!==null){
-  const before=s.slice(lastEnd,m.index).replace(/\b(warranty|guarantee)\b/ig,' ').replace(/[,:;\-]+/g,' ').trim();
-  const after=clean(m[3]).replace(/\b(warranty|guarantee)\b/ig,' ').trim();
-  let label=(before||after||'Full Warranty').replace(/\s+/g,' ').trim();
-  if(label==='&'||label==='and'||label==='')label='Full Warranty';
-  if(label!=='Warranty'&&label!=='Full Warranty')label+=' Warranty';
+  const before=s.slice(lastEnd,m.index).replace(/\b(warranty|guarantee)\b/ig,' ').replace(/[,&:;\-]+/g,' ').replace(/\s+/g,' ').trim();
+  const after=clean(m[3]).replace(/\b(warranty|guarantee)\b/ig,' ').replace(/[,&:;\-]+/g,' ').replace(/\s+/g,' ').trim();
+  let label=after||before||'Full Warranty';
+  if(!label||/^(and|or)$/i.test(label))label='Full Warranty';
+  if(label!=='Full Warranty'&&!/warranty$/i.test(label))label+=' Warranty';
   out.push({amount:Number(m[1]),unit:/month|mo/i.test(m[2])?'month':'year',label});
   lastEnd=re.lastIndex;
  }
@@ -194,10 +196,10 @@ function renderDqm(){
 }
 function init(){
  Promise.all([fetch('data/database.json').then(r=>{if(!r.ok)throw Error('Database could not load');return r.json()}),fetch('data/dqm.json').then(r=>{if(!r.ok)throw Error('DQM database could not load');return r.json()})]).then(([db,dqm])=>{
- DB=db;DQM=dqm;$('#modelCount').textContent=(DB.models||[]).length.toLocaleString()+' records';$('#warrantyCount').textContent=(DB.warrantyRecords||[]).length.toLocaleString()+' records';$('#centerCount').textContent=(DB.sheets['17 Service Center'].rows.length-1)+' locations';$('#shopCount').textContent=(DB.sheets['Area Maps & Shop Address'].rows.length-1)+' addresses';$('#chargeCount').textContent=(DB.sheets['Service Charge'].rows.length-2)+' entries';$('#problemCount').textContent='Search database';$('#codeCount').textContent=(DB.sheets['Shop Code'].rows.length-1)+' records';$('#dqmCountTile').textContent=dqmEntries().length.toLocaleString()+' records';window.dispatchEvent(new Event('finder-db-ready'));
+ DB=db;DQM=dqm;const savedView=location.hash.slice(1);setView(cfg[savedView]||savedView==='dashboard'||savedView==='dqm'?savedView:'dashboard');$('#modelCount').textContent=(DB.models||[]).length.toLocaleString()+' records';$('#warrantyCount').textContent=(DB.warrantyRecords||[]).length.toLocaleString()+' records';$('#centerCount').textContent=(DB.sheets['17 Service Center'].rows.length-1)+' locations';$('#shopCount').textContent=(DB.sheets['Area Maps & Shop Address'].rows.length-1)+' addresses';$('#chargeCount').textContent=(DB.sheets['Service Charge'].rows.length-2)+' entries';$('#problemCount').textContent='Search database';$('#codeCount').textContent=(DB.sheets['Shop Code'].rows.length-1)+' records';$('#dqmCountTile').textContent=dqmEntries().length.toLocaleString()+' records';window.dispatchEvent(new Event('finder-db-ready'));
  }).catch(e=>{console.error(e);$('#loadError').textContent='Database could not load. Please refresh the page.'});
 }
-$$('[data-nav]').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.nav)));$('#back').onclick=()=>setView('dashboard');$('#sectionSearch').oninput=()=>{page=0;chosen=null;$('#modelPanel').classList.add('hidden');render()};$('#clear').onclick=()=>{$('#sectionSearch').value='';page=0;chosen=null;$('#modelPanel').classList.add('hidden');render()};
+$('[data-nav]').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.nav)));window.addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(v&&v!==view&&(cfg[v]||v==='dashboard'||v==='dqm'))setView(v)});$('#back').onclick=()=>setView('dashboard');$('#sectionSearch').oninput=()=>{page=0;chosen=null;$('#modelPanel').classList.add('hidden');render()};$('#clear').onclick=()=>{$('#sectionSearch').value='';page=0;chosen=null;$('#modelPanel').classList.add('hidden');render()};
 $('#globalSearch').oninput=suggestions;$('#globalSearch').onkeydown=e=>{if(e.key==='Enter'){let q=clean(e.target.value);setView('models');$('#sectionSearch').value=q;render()}};$('#searchBtn').onclick=()=>$('#globalSearch').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter'}));
 $('#menu').onclick=()=>$('#nav').classList.toggle('open');$('#dqmSearch').oninput=()=>{dqmPage=0;renderDqm()};$('#dqmCategory').onchange=()=>{dqmPage=0;renderDqm()};$('#dqmClear').onclick=()=>{$('#dqmSearch').value='';$('#dqmCategory').value='';dqmPage=0;renderDqm()};
 document.addEventListener('click',e=>{if(!e.target.closest('.searchwrap'))$('#suggestions').classList.add('hidden')});init();
