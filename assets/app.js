@@ -19,7 +19,7 @@ function setView(v){
  $('#sectionName').textContent=cfg[v][0];$('#sectionTitle').textContent=cfg[v][0];rows=getRows(v);render();
 }
 function searchableModels(){
- const records=(DB.models||[]).map(m=>({...m,modelNameMatches:[...(m.modelNameMatches||[])]}));
+ const records=(DB.models||[]).map(m=>({...m,__dbRecordId:finderRecordIds.get(m)?.id||null,modelNameMatches:[...(m.modelNameMatches||[])]}));
  const byCode=new Map(),byMaterial=new Map();
  records.forEach(m=>{
   const code=clean(m.marketingCode).toLowerCase();if(code&&!byCode.has(code))byCode.set(code,m);
@@ -150,7 +150,7 @@ function wireDate(text){
  function inlineEditorEscape(value){return String(value??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')}
  async function addInlineAdminEdit(model,warranty,linkedWarranty){
   const panel=el('modelPanel');if(!panel)return;
-  const modelRef=finderRecordIds.get(model)||null;
+  const modelRef=model?.__dbRecordId?{id:model.__dbRecordId,type:'model'}:(finderRecordIds.get(model)||null);
   const warrantyRef=finderRecordIds.get(warranty)||finderRecordIds.get(linkedWarranty)||null;
   if(!modelRef&&!warrantyRef)return;
   try{
@@ -166,7 +166,7 @@ function wireDate(text){
  function openInlineRecordEditor(model,warranty,modelRef,warrantyRef){
   let modal=el('inlineRecordEditor');
   if(!modal){modal=document.createElement('div');modal.id='inlineRecordEditor';modal.className='admin-modal inline-editor-modal';modal.innerHTML='<section class="admin-dialog inline-record-editor"><div class="modal-head"><h3>Edit model & warranty</h3><button type="button" id="inlineEditorClose" aria-label="Close">×</button></div><p class="inline-editor-note">Edit JSON to add, change, or remove individual fields. Only the selected records are saved.</p><form id="inlineRecordEditorForm"><label class="admin-edit-field admin-edit-wide">Model details (JSON)<textarea id="inlineModelJson" rows="12" spellcheck="false"></textarea></label><label class="admin-edit-field admin-edit-wide">Warranty details (JSON)<textarea id="inlineWarrantyJson" rows="8" spellcheck="false"></textarea></label><p id="inlineEditorMessage" role="status"></p><div class="modal-actions"><button type="button" id="inlineEditorCancel">Cancel</button><button type="submit" id="inlineEditorSave">Save changes</button></div></form></section>';document.body.appendChild(modal)}
-  el('inlineModelJson').value=JSON.stringify(model||{},null,2);
+  const modelPayload={...(model||{})};delete modelPayload.__dbRecordId;\n  el('inlineModelJson').value=JSON.stringify(modelPayload,null,2);
   el('inlineWarrantyJson').value=JSON.stringify(warranty||{model:model?.marketingCode||model?.searchKeyword||model?.sku||'',product:model?.product||'',category:'',warranty:''},null,2);
   el('inlineEditorMessage').textContent='';modal.classList.remove('hidden');
   const close=()=>modal.classList.add('hidden');el('inlineEditorClose').onclick=close;el('inlineEditorCancel').onclick=close;
