@@ -11,6 +11,7 @@ function clearWorkspace(){
 }
 function setView(v){
  view=v;
+ document.body.classList.toggle('centers-view',v==='centers');
  if(location.hash!=='#'+v)history.replaceState(null,'',location.pathname+location.search+'#'+v);
  page=0;dqmPage=0;chosen=null;clearWorkspace();
  $('#home').classList.toggle('hidden',v!=='dashboard');$('#workspace').classList.toggle('hidden',v==='dashboard'||v==='dqm');$('#dqmWorkspace').classList.toggle('hidden',v!=='dqm');
@@ -53,7 +54,14 @@ const serviceCenterBn={"BLSP":["বরিশাল সার্ভিস সে�
 const serviceHours={en:'Saturday – Wednesday: 9:00 AM – 5:30 PM | Thursday: 9:00 AM – 2:00 PM | Friday: Closed',bn:'শনিবার – বুধবার: সকাল ৯:০০টা – বিকেল ৫:৩০টা | বৃহস্পতিবার: সকাল ৯:০০টা – দুপুর ২:০০টা | শুক্রবার: বন্ধ'};
 function formatServicePhone(value){const n=clean(value);return /^\d{10}$/.test(n)?'0'+n:n}
 function getServiceCenters(){const data=DB.sheets?.['17 Service Center']?.rows||[];return data.slice(1).filter(r=>clean(r[0])&&clean(r[1])).map(r=>({code:clean(r[0]),name:clean(r[1]),address:clean(r[2]),locality:clean(r[3]),area:clean(r[4]),phone:formatServicePhone(r[5]),phone2:formatServicePhone(r[6]),email:clean(r[7]),bn:serviceCenterBn[clean(r[0])]||[clean(r[1]),clean(r[2])]}))}
-function serviceCenterCard(c){const field=(label,value)=>value?'<div class="sc-field"><b>'+label+'</b><span>'+esc(value)+'</span><button type="button" class="sc-copy" data-copy-value="'+esc(value)+'">Copy</button></div>':'';return '<article class="sc-card"><div class="sc-card-head"><div><span class="sc-code">'+esc(c.code)+'</span><h3>'+esc(c.name)+'</h3><p>'+esc(c.bn[0])+'</p></div><button type="button" class="sc-copy-all" data-copy-center="'+esc(c.code)+'">Copy all information</button></div><div class="sc-languages"><section class="sc-language"><div class="sc-language-title"><span>EN</span><h4>English Information</h4></div>'+field('Service Center Name',c.name)+field('Address',c.address)+field('Location',c.locality+(c.area&&c.area!==c.locality?', '+c.area:''))+'</section><section class="sc-language sc-language-bn"><div class="sc-language-title"><span>বাং</span><h4>বাংলা তথ্য</h4></div>'+field('সার্ভিস সেন্টারের নাম',c.bn[0])+field('ঠিকানা',c.bn[1])+field('অবস্থান',c.bn[0].replace(' সার্ভিস সেন্টার',''))+'</section></div><div class="sc-contact"><h4>Contact Information / যোগাযোগ</h4>'+field('Primary Contact / প্রধান নম্বর',c.phone)+field('Secondary Contact / বিকল্প নম্বর',c.phone2)+field('Email / ইমেইল',c.email)+'</div><div class="sc-hours"><h4>Opening Hours / খোলার সময়</h4><div><b>English</b><p>'+esc(serviceHours.en)+'</p></div><div><b>বাংলা</b><p>'+esc(serviceHours.bn)+'</p></div></div></article>'}
+function serviceCenterCard(c){
+ const field=(label,value)=>value?'<div class="sc-field"><b>'+label+'</b><span>'+esc(value)+'</span></div>':'';
+ const locationEn=c.locality+(c.area&&c.area!==c.locality?', '+c.area:'');
+ const locationBn=c.bn[0].replace(' সার্ভিস সেন্টার','');
+ const contactEn=(c.phone?'Primary Contact: '+c.phone:'')+(c.phone2?' | Secondary Contact: '+c.phone2:'')+(c.email?' | Email: '+c.email:'');
+ const contactBn=(c.phone?'প্রধান নম্বর: '+c.phone:'')+(c.phone2?' | বিকল্প নম্বর: '+c.phone2:'')+(c.email?' | ইমেইল: '+c.email:'');
+ return '<article class="sc-card"><div class="sc-card-head"><div><span class="sc-code">'+esc(c.code)+'</span><h3>'+esc(c.name)+' <span class="sc-head-bn">/ '+esc(c.bn[0])+'</span></h3></div></div><div class="sc-languages"><section class="sc-language"><div class="sc-language-title"><span>EN</span><h4>English Information</h4></div>'+field('Service Center Name',c.name)+field('Address',c.address)+field('Location',locationEn)+field('Contact Information',contactEn)+field('Opening Hours',serviceHours.en)+'</section><section class="sc-language sc-language-bn"><div class="sc-language-title"><span>বাং</span><h4>বাংলা তথ্য</h4></div>'+field('সার্ভিস সেন্টারের নাম',c.bn[0])+field('ঠিকানা',c.bn[1])+field('অবস্থান',locationBn)+field('যোগাযোগ',contactBn)+field('খোলার সময়',serviceHours.bn)+'</section></div></article>';
+}
 
 function render(){
  if(view==='models'){
@@ -80,10 +88,6 @@ function render(){
   if(view==='warranty'){let w=r.warrantyRecord;return `<article class="resultcard"><div class="resulthead"><b class="model-name">${esc(w.model||'Model not listed')}</b><span>${esc(w.category||'')}</span></div><p>${esc(w.product||'Product details not available')}</p><div class="model-meta"><span>Warranty: ${esc(w.warranty||'Not Available')}</span></div><button class="textbtn" data-detail="${page*30+i}">View product & check warranty ↗</button></article>`}
   let vals=r.values.filter(x=>clean(x));return `<article class="resultcard"><div class="resulthead"><b>${esc(vals[1]||vals[0]||r.sheet)}</b><span>${esc(r.sheet)}</span></div><p>${esc(vals.slice(2).join(' · '))}</p><button class="textbtn" data-detail="${page*30+i}">View details ↗</button></article>`;
  }).join('')||'<div class="empty">No matching information found. Try another keyword.</div>';
- if(view==='centers'){
-  $$('[data-copy-value]').forEach(b=>b.onclick=()=>copyText(b.dataset.copyValue));
-  $$('[data-copy-center]').forEach(b=>b.onclick=()=>{const c=getServiceCenters().find(x=>x.code===b.dataset.copyCenter);if(c)copyText([c.name,c.bn[0],'English Address: '+c.address,'বাংলা ঠিকানা: '+c.bn[1],'Primary: '+c.phone,'Secondary: '+c.phone2,'Email: '+c.email,'Opening Hours: '+serviceHours.en,'খোলার সময়: '+serviceHours.bn].filter(Boolean).join('\n'))});
- }
  const pages=Math.ceil(filtered.length/30);$('#pagination').innerHTML=pages>1?`<button id="prev" ${page===0?'disabled':''}>← Previous</button><span>Page ${page+1} of ${pages}</span><button id="next" ${page>=pages-1?'disabled':''}>Next →</button>`:'';
  $('#prev')?.addEventListener('click',()=>{page--;render()});$('#next')?.addEventListener('click',()=>{page++;render()});
  $$('[data-detail]').forEach(b=>b.onclick=()=>showDetail(filtered[Number(b.dataset.detail)]));
