@@ -167,23 +167,60 @@ async function addInlineAdminEdit(model,warranty,linkedWarranty){
    button.addEventListener('click',()=>openInlineRecordEditor(model,warrantyObject,modelRef,warrantyRef));
   }catch(error){console.warn('Inline admin permission check failed.',error)}
  }
+
+ function inlineEditorLabel(key){return String(key).replace(/([A-Z])/g,' $1').replace(/[_-]/g,' ').replace(/^./,c=>c.toUpperCase())}
+ function renderInlineFieldGroup(groupId,title,payload){
+  const entries=Object.entries(payload||{});
+  const fields=entries.map(([key,value])=>{
+   const complex=value!==null&&typeof value==='object';
+   const bool=typeof value==='boolean';
+   const type=bool?'boolean':complex?'json':typeof value==='number'?'number':'text';
+   const shown=complex?JSON.stringify(value,null,2):String(value??'');
+   return '<div class="inline-visual-field" data-field-row data-key="'+inlineEditorEscape(key)+'" data-kind="'+type+'"><label>'+inlineEditorEscape(inlineEditorLabel(key))+(complex?'<small>Structured value (JSON)</small>':'')+'</label>'+(bool?'<input data-value type="checkbox" '+(value?'checked':'')+'>':complex?'<textarea data-value rows="3" spellcheck="false">'+inlineEditorEscape(shown)+'</textarea>':'<input data-value type="'+type+'" value="'+inlineEditorEscape(shown)+'">')+'<button type="button" class="inline-remove-field" data-remove-field aria-label="Remove '+inlineEditorEscape(key)+'">Remove</button></div>';
+  }).join('');
+  return '<section class="inline-field-section"><div class="inline-field-section-head"><h4>'+title+'</h4><button type="button" data-add-field="'+groupId+'">＋ Add field</button></div><div class="inline-visual-fields" id="'+groupId+'">'+fields+'</div></section>';
+ }
+ function collectInlineFieldGroup(groupId){
+  const result={};inlineEditorEl(groupId).querySelectorAll('[data-field-row]').forEach(row=>{
+   const key=row.dataset.key,kind=row.dataset.kind,input=row.querySelector('[data-value]');if(!key||!input)return;
+   if(kind==='boolean')result[key]=input.checked;
+   else if(kind==='number')result[key]=input.value===''?null:Number(input.value);
+   else if(kind==='json'){try{result[key]=JSON.parse(input.value)}catch(error){throw new Error('Invalid structured value in "'+key+'".')}}
+   else result[key]=input.value;
+  });return result;
+ }
+ function addInlineVisualField(groupId){
+  const key=prompt('New field name:');if(!key||!key.trim())return;
+  const fields=inlineEditorEl(groupId),existing=collectInlineFieldGroup(groupId);
+  if(Object.prototype.hasOwnProperty.call(existing,key.trim())){alert('This field already exists.');return}
+  existing[key.trim()]='';
+  fields.innerHTML=Object.entries(existing).map(([k,v])=>{
+   const type=typeof v==='boolean'?'boolean':v!==null&&typeof v==='object'?'json':typeof v==='number'?'number':'text';
+   return '<div class="inline-visual-field" data-field-row data-key="'+inlineEditorEscape(k)+'" data-kind="'+type+'"><label>'+inlineEditorEscape(inlineEditorLabel(k))+'</label>'+(type==='boolean'?'<input data-value type="checkbox" '+(v?'checked':'')+'>':type==='json'?'<textarea data-value rows="3">'+inlineEditorEscape(JSON.stringify(v,null,2))+'</textarea>':'<input data-value type="'+type+'" value="'+inlineEditorEscape(v)+'">')+'<button type="button" class="inline-remove-field" data-remove-field>Remove</button></div>';
+  }).join('');
+ }
  function openInlineRecordEditor(model,warranty,modelRef,warrantyRef){
   let modal=inlineEditorEl('inlineRecordEditor');
-  if(!modal){modal=document.createElement('div');modal.id='inlineRecordEditor';modal.className='admin-modal inline-editor-modal';modal.innerHTML='<section class="admin-dialog inline-record-editor"><div class="modal-head"><h3>Edit model & warranty</h3><button type="button" id="inlineEditorClose" aria-label="Close">×</button></div><p class="inline-editor-note">Edit JSON to add, change, or remove individual fields. Only the selected records are saved.</p><form id="inlineRecordEditorForm"><label class="admin-edit-field admin-edit-wide">Model details (JSON)<textarea id="inlineModelJson" rows="12" spellcheck="false"></textarea></label><label class="admin-edit-field admin-edit-wide">Warranty details (JSON)<textarea id="inlineWarrantyJson" rows="8" spellcheck="false"></textarea></label><p id="inlineEditorMessage" role="status"></p><div class="modal-actions"><button type="button" id="inlineEditorCancel">Cancel</button><button type="submit" id="inlineEditorSave">Save changes</button></div></form></section>';document.body.appendChild(modal)}
+  if(!modal){modal=document.createElement('div');modal.id='inlineRecordEditor';modal.className='admin-modal inline-editor-modal';modal.innerHTML='<section class="admin-dialog inline-record-editor"><div class="modal-head"><h3>Edit model & warranty</h3><button type="button" id="inlineEditorClose" aria-label="Close">×</button></div><p class="inline-editor-note">প্রতিটি তথ্য আলাদা বক্সে পরিবর্তন করুন। নতুন Field যোগ বা অপ্রয়োজনীয় Field Remove করতে পারবেন।</p><form id="inlineRecordEditorForm"><div id="inlineModelFields"></div><div id="inlineWarrantyFields"></div><p id="inlineEditorMessage" role="status"></p><div class="modal-actions"><button type="button" id="inlineEditorCancel">Cancel</button><button type="submit" id="inlineEditorSave">Save changes</button></div></form></section>';document.body.appendChild(modal)}
   const modelPayload={...(model||{})};delete modelPayload.__dbRecordId;
-  inlineEditorEl('inlineModelJson').value=JSON.stringify(modelPayload,null,2);
-  inlineEditorEl('inlineWarrantyJson').value=JSON.stringify(warranty||{model:model?.marketingCode||model?.searchKeyword||model?.sku||'',product:model?.product||'',category:'',warranty:''},null,2);
+  const warrantyPayload=warranty||{model:model?.marketingCode||model?.searchKeyword||model?.sku||'',product:model?.product||'',category:'',warranty:''};
+  inlineEditorEl('inlineModelFields').innerHTML=renderInlineFieldGroup('inlineModelFieldRows','Model Information',modelPayload);
+  inlineEditorEl('inlineWarrantyFields').innerHTML=renderInlineFieldGroup('inlineWarrantyFieldRows','Warranty Information',warrantyPayload);
   inlineEditorEl('inlineEditorMessage').textContent='';modal.classList.remove('hidden');
   const close=()=>modal.classList.add('hidden');inlineEditorEl('inlineEditorClose').onclick=close;inlineEditorEl('inlineEditorCancel').onclick=close;
+  inlineEditorEl('inlineRecordEditorForm').onclick=event=>{
+   const add=event.target.closest('[data-add-field]');if(add){addInlineVisualField(add.dataset.addField);return}
+   const remove=event.target.closest('[data-remove-field]');if(remove)remove.closest('[data-field-row]')?.remove();
+  };
   inlineEditorEl('inlineRecordEditorForm').onsubmit=async event=>{
    event.preventDefault();const save=inlineEditorEl('inlineEditorSave'),message=inlineEditorEl('inlineEditorMessage');save.disabled=true;message.textContent='Checking Admin permission…';
    try{
     const client=window.__singerInfoSupabase;if(!client)throw new Error('Supabase client is unavailable. Refresh the page and sign in again.');
     const {data:{user}}=await client.auth.getUser();const {data:allowed,error:authError}=await client.rpc('is_current_user_admin');
     if(!user||authError||allowed!==true)throw new Error('Admin permission is required. Please sign in again.');
-    const modelData=JSON.parse(inlineEditorEl('inlineModelJson').value),warrantyData=JSON.parse(inlineEditorEl('inlineWarrantyJson').value);
-    if(!modelData||typeof modelData!=='object'||Array.isArray(modelData))throw new Error('Model JSON must be an object.');
-    if(!warrantyData||typeof warrantyData!=='object'||Array.isArray(warrantyData))throw new Error('Warranty JSON must be an object.');
+    const modelData=collectInlineFieldGroup('inlineModelFieldRows'),warrantyData=collectInlineFieldGroup('inlineWarrantyFieldRows');
+    if(!modelData||!Object.keys(modelData).length)throw new Error('Model information cannot be empty.');
+    if(!warrantyData||!Object.keys(warrantyData).length)throw new Error('Warranty information cannot be empty.');
     if(!modelRef&&!warrantyRef)throw new Error('No exact database record was linked to this result.');
     if(modelRef){
      const {data,error}=await client.from('app_records').update({payload:modelData,updated_at:new Date().toISOString()}).eq('id',modelRef.id).eq('record_type','model').select('id').maybeSingle();
@@ -194,9 +231,8 @@ async function addInlineAdminEdit(model,warranty,linkedWarranty){
      if(error)throw error;if(!data)throw new Error('Warranty record was not updated. Check database permissions.');
     }else{
      const modelKey=modelData.marketingCode||modelData.searchKeyword||modelData.sku||warrantyData.model;
-     if(!String(modelKey||'').trim())throw new Error('Add a model identifier in Warranty JSON before creating a warranty record.');
-     warrantyData.model=warrantyData.model||modelKey;
-     warrantyData.product=warrantyData.product||modelData.product||'';
+     if(!String(modelKey||'').trim())throw new Error('Add a model identifier in Warranty Information before creating a warranty record.');
+     warrantyData.model=warrantyData.model||modelKey;warrantyData.product=warrantyData.product||modelData.product||'';
      const {error}=await client.from('app_records').insert({record_type:'warranty',source_id:'inline-warranty-'+(modelRef?.id||'new')+'-'+Date.now(),payload:warrantyData});
      if(error)throw error;
     }
@@ -205,6 +241,7 @@ async function addInlineAdminEdit(model,warranty,linkedWarranty){
    finally{save.disabled=false}
   };
  }
+
 function showDetail(r){
  chosen=r;$('#modelPanel').classList.remove('hidden');
  if(r.model||r.warrantyRecord){

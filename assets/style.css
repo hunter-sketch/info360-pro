@@ -346,3 +346,21 @@ input,select,button{font-family:inherit}
 .paneltop-actions #closePanel{order:2}
 .paneltop-actions .inline-admin-edit{order:1;min-height:42px;padding:9px 13px;border-radius:10px;font-weight:800;white-space:nowrap}
 @media(max-width:560px){.paneltop{gap:9px}.paneltop-actions{gap:6px}.paneltop-actions .inline-admin-edit{min-height:38px;padding:8px 10px;font-size:12px}.paneltop-actions #closePanel{width:38px;height:38px;min-width:38px}}
+
+
+/* Visual field-by-field editor for model and warranty records */
+.inline-record-editor{width:min(980px,100%)}
+.inline-record-editor .inline-field-section{border:1px solid #31516e;border-radius:13px;padding:14px;background:linear-gradient(145deg,#10263d,#0b1d30);margin:14px 0}
+.inline-field-section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.inline-field-section-head h4{margin:0;color:#eaf6ff;font-size:16px}
+.inline-field-section-head button{border:1px solid #2b8eaa;background:#123e56;color:#dffaff;border-radius:8px;padding:8px 11px;font-weight:750;cursor:pointer}
+.inline-visual-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.inline-visual-field{position:relative;display:grid;gap:6px;min-width:0;padding:11px;border:1px solid #294764;border-radius:10px;background:#0a1a2b}
+.inline-visual-field>label{display:grid;gap:3px;color:#cfe2f3;font-size:12px;font-weight:750}
+.inline-visual-field>label small{color:#83a9c4;font-weight:450}
+.inline-visual-field input[data-value],.inline-visual-field textarea[data-value]{width:100%;min-width:0;box-sizing:border-box;background:#102a43;color:#f5faff;border:1px solid #3a5c79;border-radius:8px;padding:10px;font:13px/1.5 inherit}
+.inline-visual-field textarea[data-value]{font-family:inherit;resize:vertical}
+.inline-visual-field input[type=checkbox][data-value]{width:20px;height:20px;accent-color:#19a6c7}
+.inline-remove-field{justify-self:end;border:0;background:transparent;color:#f39ba5;font-size:11px;font-weight:700;cursor:pointer;padding:3px 0}
+.inline-record-editor .inline-editor-note{margin:8px 0 14px}
+@media(max-width:650px){.inline-visual-fields{grid-template-columns:1fr}.inline-field-section{padding:10px}.inline-field-section-head{align-items:flex-start}}
