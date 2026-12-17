@@ -159,7 +159,8 @@ function wireDate(text){
    if(error||allowed!==true)return;
    const button=document.createElement('button');button.type='button';button.id='inlineAdminEdit';button.className='copybtn inline-admin-edit';button.textContent='✎ Edit model & warranty (Admin)';
    const actions=panel.querySelector('.detail-actions');if(actions)actions.appendChild(button);
-   button.addEventListener('click',()=>openInlineRecordEditor(model,warrantyRef&&warrantyRef.type==='warranty'?(warranty||linkedWarranty):null,modelRef,warrantyRef));
+   const warrantyObject=warrantyRef&&warrantyRef.type==='warranty'?(finderRecordIds.get(warranty)?.id===warrantyRef.id?warranty:linkedWarranty):null;
+   button.addEventListener('click',()=>openInlineRecordEditor(model,warrantyObject,modelRef,warrantyRef));
   }catch(error){console.warn('Inline admin permission check failed.',error)}
  }
  function openInlineRecordEditor(model,warranty,modelRef,warrantyRef){
