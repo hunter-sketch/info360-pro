@@ -306,3 +306,9 @@ input,select,button{font-family:inherit}
  .warranty-status .status{margin-left:auto}
  .warranty-status small{font-size:12px}
 }
+
+
+/* Physical damage warranty exclusion notice */
+.warranty-physical-note{margin-top:14px;padding:12px 14px;border:1px solid #b94a58;border-left:4px solid #ef5968;border-radius:10px;background:linear-gradient(135deg,#421e2a,#351a25);color:#ffe1e5;box-shadow:0 5px 16px #080d1855}
+.warranty-physical-note b{display:block;margin-bottom:5px;color:#ff8793;font-size:11px;font-weight:900;letter-spacing:1px}
+.warranty-physical-note p{margin:0;color:#ffe1e5;font-size:12px;line-height:1.55;font-weight:600}
