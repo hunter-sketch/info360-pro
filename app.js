@@ -22,11 +22,9 @@ const SECTIONS = {
           ["addr_bn","ঠিকানা (বাংলা)",r=>`<span class="bn">${esc(r.addr_bn)}</span>`]]},
   charge:  {t:"Service Charge", d:"Service charges by product category", file:"service_charge", filters:["category"],
     cols:[["category","Product category"],["serial","#"],["job","Job description"],["rate","Customer rate (with VAT)",r=>money(r.rate)],["paid","Paid job",r=>money(r.paid)],["note","Note"]]},
-    cols:[["id","ID"],["application","Application type"],["issue","Issue type"],["group","Group"],["overlap","Also in"],["bn","বাংলা",r=>`<span class="bn">${esc(r.bn)}</span>`]]},
   links:   {t:"Useful Links", d:"Approved public links", file:"links", filters:[],
     cols:[["title","Title"],["url","Link",r=>`<a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${esc(r.url)}</a>`]]}
 };
-const FL = {category:"Category",coverage:"Coverage",area:"Area",district_norm:"District",center:"Service center",issue:"Issue type",group:"Group"};
 const cache = {};
 const load = f => cache[f] ||= fetch(`data/${f}.json`).then(r => { if (!r.ok) throw new Error(f + ": HTTP " + r.status); return r.json(); })
   .then(d => d.map(r => ({r, h: JSON.stringify(Object.values(r)).toLowerCase()}))).catch(e => { delete cache[f]; throw e; });
