@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#081426">
 <meta name="description" content="Singer Info — product model, warranty, service and DQM message finder.">
 <title>Singer Info | Product & Warranty Finder</title>
-<link rel="stylesheet" href="assets/style.css?v=20261218-16">
+<link rel="stylesheet" href="assets/style.css?v=20261218-18">
 </head>
 <body>
 <header class="top">
@@ -30,10 +30,13 @@
 <button class="tile tviolet" data-nav="warranty"><i>◷</i><b>Warranty Finder</b><small>Check product warranty & expiry</small><strong id="warrantyCount">Loading…</strong></button>
 <button class="tile tgreen" data-nav="centers"><i>⌖</i><b>Service Centers</b><small>Find service locations</small><strong id="centerCount">Loading…</strong></button>
 <button class="tile tnavy" data-nav="all"><i>✦</i><b>All Information</b><small>Search across available sections</small><strong>Explore database</strong></button>
-<button class="tile tviolet" data-nav="shop-address"><i>⌖</i><b>Shop Address</b><small>Shop location information</small><strong>Under Development</strong></button>
-<button class="tile tgreen" data-nav="service-charge"><i>৳</i><b>Service Charge</b><small>Service charge information</small><strong>Under Development</strong></button>
-<button class="tile tblue" data-nav="shop-codes"><i>⌗</i><b>Shop Codes</b><small>Shop code information</small><strong>Under Development</strong></button>
 <button class="tile tdqm" data-nav="dqm"><i>✉</i><b>DQM Messages</b><small>Search Bangla & English messages</small><strong id="dqmCountTile">Loading…</strong></button>
+</div>
+<div class="section-title maintenance-access-title"><div><small>NEW INFORMATION SECTIONS</small><h2>Shop & Service Information</h2></div><span>New dedicated dashboard shortcuts</span></div>
+<div id="maintenanceQuickAccess" class="tiles maintenance-tiles">
+<button class="tile tgreen" data-nav="service-charge"><i>৳</i><b>Service Charge</b><small>View service charge information</small><strong>Under Development</strong></button>
+<button class="tile tviolet" data-nav="shop-address"><i>⌖</i><b>Shop Address</b><small>View shop location information</small><strong>Under Development</strong></button>
+<button class="tile tblue" data-nav="shop-codes"><i>⌗</i><b>Shop Codes</b><small>View shop code information</small><strong>Under Development</strong></button>
 </div>
 </section>
 <section id="workspace" class="hidden">
@@ -98,5 +101,5 @@
  </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="assets/app.js?v=20261218-17"></script>
+<script src="assets/app.js?v=20261218-18"></script>
 </body></html>
