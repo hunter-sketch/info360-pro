@@ -3,26 +3,6 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 let DB={},DQM={},view='dashboard',rows=[],page=0,filtered=[],chosen=null,dqmPage=0,dqmFiltered=[],DQM_CACHE=null;
 const cfg={models:['Model Finder',['Model']],warranty:['Warranty Finder',['Model & Warranty']],centers:['Service Centers',['17 Service Center']],all:['All Information',null],dqm:['DQM Message',null],'shop-address':['Shop Address',null],'service-charge':['Service Charge',null],'shop-codes':['Shop Codes',null]};
 const maintenanceViews=new Set(['shop-address','service-charge','shop-codes']);
-function ensureMaintenanceDashboardTiles(){
- const grid=document.querySelector('#home .tiles');
- if(!grid)return;
- const items=[
-  ['shop-address','tviolet','⌖','Shop Address','Shop location information'],
-  ['service-charge','tgreen','৳','Service Charge','Service charge information'],
-  ['shop-codes','tblue','⌗','Shop Codes','Shop code information']
- ];
- items.forEach(([key,style,icon,title,description])=>{
-  if(grid.querySelector('[data-nav="'+key+'"]'))return;
-  const button=document.createElement('button');
-  button.className='tile '+style;
-  button.dataset.nav=key;
-  button.innerHTML='<i>'+icon+'</i><b>'+title+'</b><small>'+description+'</small><strong>Under Development</strong>';
-  const dqm=grid.querySelector('[data-nav="dqm"]');
-  grid.insertBefore(button,dqm||null);
- });
-}
-ensureMaintenanceDashboardTiles();
-
 const clean=x=>x==null?'':String(x).trim(), esc=x=>clean(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nonempty=r=>r?.some(x=>clean(x));
 function sheetRows(name){let a=DB.sheets?.[name]?.rows||[],start=(name==='Model & Warranty'||name==='Service Charge')?2:1;return a.slice(start).filter(nonempty).map(r=>({sheet:name,values:r,search:r.map(clean).join(' ')}))}
