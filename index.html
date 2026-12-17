@@ -75,7 +75,7 @@
 <div id="adminModal" class="admin-modal hidden" role="dialog" aria-modal="true" aria-labelledby="adminTitle">
  <div class="admin-dialog">
   <div class="admin-head"><div><small>SINGER INFO SECURE ACCESS</small><h2 id="adminTitle">Admin Login</h2></div><button id="adminClose" type="button" aria-label="Close">×</button></div>
-  <div id="adminLogin" class="admin-login"><label>Email address<input id="adminEmail" type="email" autocomplete="username" value="huntercrypto51@gmail.com"></label><label>Password<input id="adminPassword" type="password" autocomplete="current-password" placeholder="Enter your password"></label><button id="adminSignIn" type="button">Sign in securely</button><p id="adminMessage" role="status"></p></div>
+  <div id="adminLogin" class="admin-login"><label>Email address<input id="adminEmail" type="email" name="manual-admin-email" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Enter your Gmail address"></label><label>Password<input id="adminPassword" type="password" name="manual-admin-password" autocomplete="new-password" placeholder="Enter your password"></label><button id="adminSignIn" type="button">Sign in securely</button><p id="adminMessage" role="status"></p></div>
   <div id="adminPanel" class="hidden">
    <div class="admin-toolbar"><div class="admin-account-wrap"><button id="adminAccountToggle" type="button" class="admin-account"><span class="admin-online-dot"></span><span id="adminWelcome">Logged in as Administrator</span><span>▾</span></button><div id="adminAccountMenu" class="admin-account-menu hidden"><button id="adminProfileOpen" type="button">Edit profile / password</button><button id="adminSignOut" type="button">Sign out</button></div></div></div>
    <div class="admin-controls"><select id="adminType"><option value="model">Models</option><option value="warranty">Warranty</option><option value="sheet_row">Other database rows</option><option value="dqm">DQM messages</option></select><input id="adminSearch" placeholder="Search records..."><button id="adminAdd" type="button">+ Add record</button><button id="adminExport" type="button" class="admin-secondary">Export CSV</button><label class="admin-import">Import CSV<input id="adminImport" type="file" accept=".csv,text/csv"></label></div>
@@ -85,5 +85,5 @@
  </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="assets/app.js?v=20261218-7"></script>
+<script src="assets/app.js?v=20261218-8"></script>
 </body></html>
