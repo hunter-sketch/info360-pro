@@ -22,7 +22,6 @@ const SECTIONS = {
           ["addr_bn","ঠিকানা (বাংলা)",r=>`<span class="bn">${esc(r.addr_bn)}</span>`]]},
   charge:  {t:"Service Charge", d:"Service charges by product category", file:"service_charge", filters:["category"],
     cols:[["category","Product category"],["serial","#"],["job","Job description"],["rate","Customer rate (with VAT)",r=>money(r.rate)],["paid","Paid job",r=>money(r.paid)],["note","Note"]]},
-  sirius:  {t:"Sirius Problems", d:"ID, application type, issue type, Bangla translation", file:"sirius", filters:["issue","group"],
     cols:[["id","ID"],["application","Application type"],["issue","Issue type"],["group","Group"],["overlap","Also in"],["bn","বাংলা",r=>`<span class="bn">${esc(r.bn)}</span>`]]},
   links:   {t:"Useful Links", d:"Approved public links", file:"links", filters:[],
     cols:[["title","Title"],["url","Link",r=>`<a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${esc(r.url)}</a>`]]}
