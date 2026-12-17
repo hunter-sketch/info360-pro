@@ -189,6 +189,8 @@ function wireDate(text){
     }else{
      const modelKey=modelData.marketingCode||modelData.searchKeyword||modelData.sku||warrantyData.model;
      if(!String(modelKey||'').trim())throw new Error('Add a model identifier in Warranty JSON before creating a warranty record.');
+     warrantyData.model=warrantyData.model||modelKey;
+     warrantyData.product=warrantyData.product||modelData.product||'';
      const {error}=await sb.from('app_records').insert({record_type:'warranty',source_id:'inline-warranty-'+(modelRef?.id||'new')+'-'+Date.now(),payload:warrantyData});
      if(error)throw error;
     }
