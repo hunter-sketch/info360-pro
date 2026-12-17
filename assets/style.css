@@ -242,3 +242,5 @@ input,select,button{font-family:inherit}
 .no-warranty{background:#392d22!important;border:1px solid #89643d;color:#ffe0b5!important;font-weight:650}
 .datebox{border:1px solid #355b79}
 .datebox label{font-weight:850}
+
+.purchase-date-control{display:flex;align-items:center;gap:8px}.purchase-date-control input{flex:1;min-width:0}.clear-date-btn{flex:0 0 auto;padding:10px 12px;border:1px solid #55718a;border-radius:9px;background:#24384d;color:#f4f8fc;font-weight:800;cursor:pointer}.clear-date-btn:hover{background:#36536e}
