@@ -86,7 +86,56 @@ function warrantyHTML(text,purchaseDate){
 }
 function datePanel(text){return `<div class="datebox"><label for="purchaseDate">Purchase date (DD-MM-YYYY)</label><div class="purchase-date-control"><input id="purchaseDate" type="text" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="dd-mm-yyyy" aria-label="Purchase date in day-month-year format"><button type="button" id="clearPurchaseDate" class="clear-date-btn" aria-label="Clear purchase date" title="Clear date">✕ Clear</button></div><div id="expiry">${warrantyHTML(text,'')}</div></div>`}
 function parsePurchaseDate(value){let m=clean(value).match(/^(\d{2})-(\d{2})-(\d{4})$/);if(!m)return null;let day=Number(m[1]),month=Number(m[2]),year=Number(m[3]),d=new Date(year,month-1,day);if(d.getFullYear()!==year||d.getMonth()!==month-1||d.getDate()!==day)return null;return `${year}-${String(month).padStart(2,'0')}-${String(day).padStart(2,'0')}`}
-function wireDate(text){$('#purchaseDate')?.addEventListener('input',e=>{let input=e.target,raw=input.value,before=raw.slice(0,input.selectionStart||0),digits=raw.replace(/\\D/g,'').slice(0,8),count=before.replace(/\\D/g,'').length;let formatted=digits.length>=4?digits.slice(0,2)+'-'+digits.slice(2,4)+(digits.length>=4?'-':'')+digits.slice(4):digits.length>=2?digits.slice(0,2)+'-'+digits.slice(2):digits;input.value=formatted;let caret=count+(count>=4?2:count>=2?1:0);input.setSelectionRange(caret,caret);if(!digits){$('#expiry').innerHTML=warrantyHTML(text,'');return}let iso=parsePurchaseDate(formatted);$('#expiry').innerHTML=iso?warrantyHTML(text,iso):digits.length===8?'<div class="no-warranty">Please enter a valid date in DD-MM-YYYY format (example: 18-12-2026).</div>':'<div class="no-warranty">Continue typing: DD-MM-YYYY (example: 18-12-2026).</div>'});$('#clearPurchaseDate')?.addEventListener('click',()=>{let input=$('#purchaseDate');if(!input)return;input.value='';$('#expiry').innerHTML=warrantyHTML(text,'');input.focus()})}
+function wireDate(text){
+ const input=$('#purchaseDate');
+ if(!input)return;
+ const renderDate=()=>{
+  const digits=input.value.replace(/\D/g,'').slice(0,8);
+  const formatted=digits.length>4
+   ?digits.slice(0,2)+'-'+digits.slice(2,4)+'-'+digits.slice(4)
+   :digits.length>2?digits.slice(0,2)+'-'+digits.slice(2):digits;
+  input.value=formatted;
+  const iso=parsePurchaseDate(formatted);
+  if(!digits){$('#expiry').innerHTML=warrantyHTML(text,'');return}
+  $('#expiry').innerHTML=iso?warrantyHTML(text,iso):digits.length===8
+   ?'<div class="no-warranty">Please enter a valid date in DD-MM-YYYY format (example: 18-12-2026).</div>'
+   :'<div class="no-warranty">Continue typing: DD-MM-YYYY (example: 18-12-2026).</div>';
+ };
+ input.addEventListener('input',()=>{
+  const position=input.selectionStart||0;
+  const digitsBefore=input.value.slice(0,position).replace(/\D/g,'').length;
+  renderDate();
+  let caret=digitsBefore+(digitsBefore>4?2:digitsBefore>2?1:0);
+  caret=Math.min(caret,input.value.length);
+  input.setSelectionRange(caret,caret);
+ });
+ input.addEventListener('keydown',e=>{
+  if(e.key!=='Backspace'&&e.key!=='Delete')return;
+  const a=input.selectionStart??0,b=input.selectionEnd??0;
+  if(a!==b)return;
+  if(e.key==='Backspace'&&(a===3||a===6)){
+   e.preventDefault();
+   const digits=input.value.replace(/\D/g,'').split('');
+   digits.splice(a===3?1:3,1);
+   input.value=digits.join('');
+   renderDate();
+   const caret=a===3?1:4;
+   input.setSelectionRange(caret,caret);
+  }else if(e.key==='Delete'&&(a===2||a===5)){
+   e.preventDefault();
+   const digits=input.value.replace(/\D/g,'').split('');
+   digits.splice(a===2?2:4,1);
+   input.value=digits.join('');
+   renderDate();
+   input.setSelectionRange(a,a);
+  }
+ });
+ $('#clearPurchaseDate')?.addEventListener('click',()=>{
+  input.value='';
+  $('#expiry').innerHTML=warrantyHTML(text,'');
+  input.focus();
+ });
+}
 function showDetail(r){
  chosen=r;$('#modelPanel').classList.remove('hidden');
  if(r.model||r.warrantyRecord){
