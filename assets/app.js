@@ -71,8 +71,15 @@ function render(){
  $$('[data-detail]').forEach(b=>b.onclick=()=>showDetail(filtered[Number(b.dataset.detail)]));
 }
 function parseWarranty(text){
- let s=clean(text),out=[],re=/(\d+(?:\.\d+)?)\s*(years?|yrs?|months?|mos?)\s*([^,&;\n]*)/ig,m;
- while((m=re.exec(s))!==null){let label=clean(m[3]).replace(/\b(warranty|guarantee)\b/ig,'').trim()||'Warranty';if(label!=='Warranty')label+=' Warranty';out.push({amount:Number(m[1]),unit:/month|mo/i.test(m[2])?'month':'year',label})}
+ let s=clean(text),out=[],re=/(\d+(?:\.\d+)?)\s*(years?|yrs?|months?|mos?)\s*([^,&;\n]*)/ig,m,lastEnd=0;
+ while((m=re.exec(s))!==null){
+  const before=s.slice(lastEnd,m.index).replace(/\b(warranty|guarantee)\b/ig,' ').replace(/[,:;\-]+/g,' ').trim();
+  const after=clean(m[3]).replace(/\b(warranty|guarantee)\b/ig,' ').trim();
+  let label=(before||after||'Warranty').replace(/\s+/g,' ').trim();
+  if(label!=='Warranty')label+=' Warranty';
+  out.push({amount:Number(m[1]),unit:/month|mo/i.test(m[2])?'month':'year',label});
+  lastEnd=re.lastIndex;
+ }
  if(!out.length){let one=s.match(/(\d+(?:\.\d+)?)\s*(years?|yrs?|months?|mos?)/i);if(one)out.push({amount:Number(one[1]),unit:/month|mo/i.test(one[2])?'month':'year',label:'Warranty'})}
  return out;
 }
