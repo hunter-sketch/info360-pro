@@ -190,6 +190,7 @@ dump("policy", pol); counts["policy"] = len(pol)
 
 status = {"Warranty Policy (content/warranty_policy.tsv)": "published", "17 Service Center": "published (phones/emails only if approved in config.json)",
           "Model & Warranty": "published; also used as warranty fallback for models", "Area Maps & Shop Address": "published", "Service Charge": "published (Paid Job only if approved)",
+          "Model": "published", "Model Name list (content/model_name.json)": "merged into models", "Shop Code": "merged into shops",
           "Number": "NOT published: staff names and mobile numbers", "🔗Link": "hidden sheet; internal portals; only allow-listed public domains, off by default",
 digest = hashlib.sha256(SRC.read_bytes()).hexdigest(); now = datetime.datetime.now(datetime.timezone.utc)
 meta = {"version": now.strftime("%Y.%m.%d") + "-" + digest[:6], "generated": now.isoformat(timespec="seconds"),
