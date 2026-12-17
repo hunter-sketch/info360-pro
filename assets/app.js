@@ -75,12 +75,13 @@ function parseWarranty(text){
  while((m=re.exec(s))!==null){
   const before=s.slice(lastEnd,m.index).replace(/\b(warranty|guarantee)\b/ig,' ').replace(/[,:;\-]+/g,' ').trim();
   const after=clean(m[3]).replace(/\b(warranty|guarantee)\b/ig,' ').trim();
-  let label=(before||after||'Warranty').replace(/\s+/g,' ').trim();
-  if(label!=='Warranty')label+=' Warranty';
+  let label=(before||after||'Full Warranty').replace(/\s+/g,' ').trim();
+  if(label==='&'||label==='and'||label==='')label='Full Warranty';
+  if(label!=='Warranty'&&label!=='Full Warranty')label+=' Warranty';
   out.push({amount:Number(m[1]),unit:/month|mo/i.test(m[2])?'month':'year',label});
   lastEnd=re.lastIndex;
  }
- if(!out.length){let one=s.match(/(\d+(?:\.\d+)?)\s*(years?|yrs?|months?|mos?)/i);if(one)out.push({amount:Number(one[1]),unit:/month|mo/i.test(one[2])?'month':'year',label:'Warranty'})}
+ if(!out.length){let one=s.match(/(\d+(?:\.\d+)?)\s*(years?|yrs?|months?|mos?)/i);if(one)out.push({amount:Number(one[1]),unit:/month|mo/i.test(one[2])?'month':'year',label:'Full Warranty'})}
  return out;
 }
 function addDuration(date,p){let d=new Date(date+'T12:00:00'),day=d.getDate();if(p.unit==='month')d.setMonth(d.getMonth()+p.amount);else d.setFullYear(d.getFullYear()+p.amount);if(d.getDate()!==day)d.setDate(0);return d}
