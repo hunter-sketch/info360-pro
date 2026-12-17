@@ -459,3 +459,31 @@ input,select,button{font-family:inherit}
   .modelpanel .paneltop>div:first-child{min-width:0;flex:1}
   .modelpanel .paneltop h3{overflow-wrap:anywhere}
 }
+
+
+/* Medium-sized product detail cards: balanced desktop and phone layout */
+.modelpanel{padding:16px}
+.modelpanel .detailgrid{
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:9px;
+  margin:13px 0;
+}
+.modelpanel .detailrow{
+  padding:10px 12px;
+  gap:5px;
+  border-radius:10px;
+}
+.modelpanel .detailrow b{font-size:10px;letter-spacing:.045em}
+.modelpanel .detailrow span{font-size:13px;line-height:1.45}
+.modelpanel .detailgrid .warranty-detailrow{grid-column:span 2}
+@media(max-width:900px){
+  .modelpanel .detailgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .modelpanel .detailgrid .warranty-detailrow{grid-column:1 / -1}
+}
+@media(max-width:700px){
+  .modelpanel{padding:13px}
+  .modelpanel .detailgrid{grid-template-columns:minmax(0,1fr);gap:8px}
+  .modelpanel .detailgrid .warranty-detailrow{grid-column:auto}
+  .modelpanel .detailrow{padding:9px 11px;gap:4px}
+  .modelpanel .detailrow span{font-size:12.5px;line-height:1.4}
+}
