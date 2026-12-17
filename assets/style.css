@@ -315,3 +315,8 @@ input,select,button{font-family:inherit}
 .warranty-physical-note p:last-child{margin-bottom:0}
 .warranty-physical-note p strong{color:#ffb1ba;font-weight:850}
 @media(max-width:560px){.warranty-physical-note{padding:12px}.warranty-physical-note p{font-size:12.5px}}
+
+
+/* Model result cards: give warranty metadata and detail action clear breathing room */
+.resultcard .textbtn{display:inline-flex;align-items:center;margin-top:10px;}
+.resultcard .model-meta{margin-bottom:2px;}
