@@ -84,8 +84,9 @@ function warrantyHTML(text,purchaseDate){
  let now=new Date();now.setHours(12,0,0,0);
  return `<div class="warranty-periods">${periods.map(p=>{let exp=addDuration(purchaseDate,p),days=Math.ceil((exp-now)/86400000),active=days>=0;return `<div class="warranty-status"><div><b>${esc(p.label||'Warranty')}</b><small>${p.amount} ${p.unit}${p.amount===1?'':'s'} coverage · Expires ${dateLabel(exp)}</small></div><span class="status ${active?'active':'expired'}">${active?'Active · '+days+' days left':'Expired · '+Math.abs(days)+' days ago'}</span></div>`}).join('')}</div>`;
 }
-function datePanel(text){return `<div class="datebox"><label for="purchaseDate">Purchase date</label><input id="purchaseDate" type="date"><div id="expiry">${warrantyHTML(text,'')}</div></div>`}
-function wireDate(text){$('#purchaseDate')?.addEventListener('change',e=>{$('#expiry').innerHTML=warrantyHTML(text,e.target.value)})}
+function datePanel(text){return `<div class="datebox"><label for="purchaseDate">Purchase date (DD-MM-YYYY)</label><input id="purchaseDate" type="text" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="dd-mm-yyyy" aria-label="Purchase date in day-month-year format"><div id="expiry">${warrantyHTML(text,'')}</div></div>`}
+function parsePurchaseDate(value){let m=clean(value).match(/^(\d{2})-(\d{2})-(\d{4})$/);if(!m)return null;let day=Number(m[1]),month=Number(m[2]),year=Number(m[3]),d=new Date(year,month-1,day);if(d.getFullYear()!==year||d.getMonth()!==month-1||d.getDate()!==day)return null;return `${year}-${String(month).padStart(2,'0')}-${String(day).padStart(2,'0')}`}
+function wireDate(text){$('#purchaseDate')?.addEventListener('input',e=>{let v=clean(e.target.value);if(!v){$('#expiry').innerHTML=warrantyHTML(text,'');return}let iso=parsePurchaseDate(v);$('#expiry').innerHTML=iso?warrantyHTML(text,iso):'<div class="no-warranty">Please enter a valid date in DD-MM-YYYY format (example: 18-12-2026).</div>'})}
 function showDetail(r){
  chosen=r;$('#modelPanel').classList.remove('hidden');
  if(r.model||r.warrantyRecord){
