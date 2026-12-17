@@ -540,3 +540,10 @@ body.centers-view .sc-code{display:inline-block;flex:0 1 auto;max-width:100%;whi
 .maintenance-status{display:inline-block;margin-top:22px;padding:8px 15px;border-radius:999px;border:1px solid #8c713e;background:rgba(245,189,85,.1);color:#f5bd55;font-size:11px;font-weight:800;letter-spacing:1.4px}
 .maintenance-back{display:block;margin:28px auto 0}
 @media(max-width:600px){.maintenance-card{margin:28px 0 44px;padding:34px 20px}.maintenance-card p{font-size:14px}}
+
+/* Dedicated dashboard shortcuts for the new Shop & Service sections */
+.maintenance-access-title{margin-top:34px}
+.maintenance-tiles{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:12px}
+.maintenance-tiles .tile{min-height:150px}
+@media(max-width:900px){.maintenance-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){.maintenance-tiles{grid-template-columns:1fr}}
