@@ -149,8 +149,9 @@ function wireDate(text){
 }
  let finderAdminSession=false;
  function inlineEditorEscape(value){return String(value??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')}
- async function addInlineAdminEdit(model,warranty,linkedWarranty){
-  const panel=el('modelPanel');if(!panel)return;
+ const inlineEditorEl=id=>document.getElementById(id);
+async function addInlineAdminEdit(model,warranty,linkedWarranty){
+  const panel=inlineEditorEl('modelPanel');if(!panel)return;
   const client=window.__singerInfoSupabase;if(!client){console.warn('Admin editor: Supabase client is not available on window.');return}
   const modelRef=model?.__dbRecordId?{id:model.__dbRecordId,type:'model'}:(finderRecordIds.get(model)||null);
   const warrantyRef=finderRecordIds.get(warranty)||finderRecordIds.get(linkedWarranty)||null;
@@ -167,20 +168,20 @@ function wireDate(text){
   }catch(error){console.warn('Inline admin permission check failed.',error)}
  }
  function openInlineRecordEditor(model,warranty,modelRef,warrantyRef){
-  let modal=el('inlineRecordEditor');
+  let modal=inlineEditorEl('inlineRecordEditor');
   if(!modal){modal=document.createElement('div');modal.id='inlineRecordEditor';modal.className='admin-modal inline-editor-modal';modal.innerHTML='<section class="admin-dialog inline-record-editor"><div class="modal-head"><h3>Edit model & warranty</h3><button type="button" id="inlineEditorClose" aria-label="Close">×</button></div><p class="inline-editor-note">Edit JSON to add, change, or remove individual fields. Only the selected records are saved.</p><form id="inlineRecordEditorForm"><label class="admin-edit-field admin-edit-wide">Model details (JSON)<textarea id="inlineModelJson" rows="12" spellcheck="false"></textarea></label><label class="admin-edit-field admin-edit-wide">Warranty details (JSON)<textarea id="inlineWarrantyJson" rows="8" spellcheck="false"></textarea></label><p id="inlineEditorMessage" role="status"></p><div class="modal-actions"><button type="button" id="inlineEditorCancel">Cancel</button><button type="submit" id="inlineEditorSave">Save changes</button></div></form></section>';document.body.appendChild(modal)}
   const modelPayload={...(model||{})};delete modelPayload.__dbRecordId;
-  el('inlineModelJson').value=JSON.stringify(modelPayload,null,2);
-  el('inlineWarrantyJson').value=JSON.stringify(warranty||{model:model?.marketingCode||model?.searchKeyword||model?.sku||'',product:model?.product||'',category:'',warranty:''},null,2);
-  el('inlineEditorMessage').textContent='';modal.classList.remove('hidden');
-  const close=()=>modal.classList.add('hidden');el('inlineEditorClose').onclick=close;el('inlineEditorCancel').onclick=close;
-  el('inlineRecordEditorForm').onsubmit=async event=>{
-   event.preventDefault();const save=el('inlineEditorSave'),message=el('inlineEditorMessage');save.disabled=true;message.textContent='Checking Admin permission…';
+  inlineEditorEl('inlineModelJson').value=JSON.stringify(modelPayload,null,2);
+  inlineEditorEl('inlineWarrantyJson').value=JSON.stringify(warranty||{model:model?.marketingCode||model?.searchKeyword||model?.sku||'',product:model?.product||'',category:'',warranty:''},null,2);
+  inlineEditorEl('inlineEditorMessage').textContent='';modal.classList.remove('hidden');
+  const close=()=>modal.classList.add('hidden');inlineEditorEl('inlineEditorClose').onclick=close;inlineEditorEl('inlineEditorCancel').onclick=close;
+  inlineEditorEl('inlineRecordEditorForm').onsubmit=async event=>{
+   event.preventDefault();const save=inlineEditorEl('inlineEditorSave'),message=inlineEditorEl('inlineEditorMessage');save.disabled=true;message.textContent='Checking Admin permission…';
    try{
     const client=window.__singerInfoSupabase;if(!client)throw new Error('Supabase client is unavailable. Refresh the page and sign in again.');
     const {data:{user}}=await client.auth.getUser();const {data:allowed,error:authError}=await client.rpc('is_current_user_admin');
     if(!user||authError||allowed!==true)throw new Error('Admin permission is required. Please sign in again.');
-    const modelData=JSON.parse(el('inlineModelJson').value),warrantyData=JSON.parse(el('inlineWarrantyJson').value);
+    const modelData=JSON.parse(inlineEditorEl('inlineModelJson').value),warrantyData=JSON.parse(inlineEditorEl('inlineWarrantyJson').value);
     if(!modelData||typeof modelData!=='object'||Array.isArray(modelData))throw new Error('Model JSON must be an object.');
     if(!warrantyData||typeof warrantyData!=='object'||Array.isArray(warrantyData))throw new Error('Warranty JSON must be an object.');
     if(!modelRef&&!warrantyRef)throw new Error('No exact database record was linked to this result.');
