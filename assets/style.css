@@ -309,6 +309,9 @@ input,select,button{font-family:inherit}
 
 
 /* Physical damage warranty exclusion notice */
-.warranty-physical-note{margin-top:14px;padding:12px 14px;border:1px solid #b94a58;border-left:4px solid #ef5968;border-radius:10px;background:linear-gradient(135deg,#421e2a,#351a25);color:#ffe1e5;box-shadow:0 5px 16px #080d1855}
-.warranty-physical-note b{display:block;margin-bottom:5px;color:#ff8793;font-size:11px;font-weight:900;letter-spacing:1px}
-.warranty-physical-note p{margin:0;color:#ffe1e5;font-size:12px;line-height:1.55;font-weight:600}
+.warranty-physical-note{margin-top:14px;padding:14px 15px;border:1px solid #b94a58;border-left:4px solid #ef5968;border-radius:10px;background:linear-gradient(135deg,#421e2a,#351a25);color:#ffe1e5;box-shadow:0 5px 16px #080d1855}
+.warranty-physical-note>b{display:block;margin-bottom:9px;color:#ff8793;font-size:13px;font-weight:900;letter-spacing:.35px;line-height:1.45}
+.warranty-physical-note p{margin:0 0 8px;color:#ffe1e5;font-size:13px;line-height:1.65;font-weight:550}
+.warranty-physical-note p:last-child{margin-bottom:0}
+.warranty-physical-note p strong{color:#ffb1ba;font-weight:850}
+@media(max-width:560px){.warranty-physical-note{padding:12px}.warranty-physical-note p{font-size:12.5px}}
