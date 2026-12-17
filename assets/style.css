@@ -487,3 +487,17 @@ input,select,button{font-family:inherit}
   .modelpanel .detailrow{padding:9px 11px;gap:4px}
   .modelpanel .detailrow span{font-size:12.5px;line-height:1.4}
 }
+
+
+/* Bilingual Service Center directory */
+.sc-card{grid-column:1/-1;background:#fff;border:1px solid #dce6f2;border-radius:18px;padding:18px;box-shadow:0 8px 24px #153b6810;min-width:0}
+.sc-card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;border-bottom:1px solid #e9eff7;padding-bottom:13px;margin-bottom:14px}
+.sc-code{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.1em;color:#1766b5;background:#eaf3ff;padding:5px 9px;border-radius:999px}
+.sc-card-head h3{font-size:19px;color:#16385f;margin:8px 0 3px}.sc-card-head p{margin:0;color:#17849a;font-weight:700;font-size:14px}
+.sc-copy-all,.sc-copy{border:1px solid #d5e2f1;background:#f3f8ff;color:#1859a5;border-radius:8px;padding:7px 10px;font-weight:700;cursor:pointer;white-space:nowrap}
+.sc-languages{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.sc-language{background:#f5f9ff;border:1px solid #e3ecf7;border-radius:13px;padding:13px;min-width:0}.sc-language-bn{background:#f4fbfa;border-color:#dcefeb}
+.sc-language-title{display:flex;align-items:center;gap:9px;margin-bottom:9px}.sc-language-title>span{background:#165da7;color:white;border-radius:7px;padding:5px 7px;font-size:10px;font-weight:800}.sc-language-bn .sc-language-title>span{background:#087f69}.sc-language-title h4,.sc-contact h4,.sc-hours h4{margin:0;color:#193d65;font-size:14px}
+.sc-field{display:grid;grid-template-columns:minmax(105px,.38fr) minmax(0,1fr) auto;align-items:start;gap:8px;padding:9px 0;border-top:1px solid #e5edf6;min-width:0}.sc-field b{font-size:11px;color:#647b96}.sc-field span{font-size:13px;color:#1c3654;font-weight:600;overflow-wrap:anywhere;line-height:1.55}.sc-copy{font-size:10px;padding:4px 7px}
+.sc-contact,.sc-hours{margin-top:13px;padding:13px;border:1px solid #e5edf6;border-radius:12px;background:#fff}.sc-contact h4,.sc-hours h4{margin-bottom:7px}.sc-hours{background:#f8faff}.sc-hours>div{padding-top:8px}.sc-hours>div+div{border-top:1px solid #e6edf5;margin-top:8px}.sc-hours>div>b{font-size:11px;color:#647b96}.sc-hours p{margin:3px 0 0;color:#203b59;font-size:13px;line-height:1.6;overflow-wrap:anywhere}
+@media(max-width:700px){.sc-card{padding:13px}.sc-card-head{flex-direction:column}.sc-languages{grid-template-columns:1fr}.sc-field{grid-template-columns:1fr auto}.sc-field b{grid-column:1/-1}.sc-field span{font-size:13px}}
