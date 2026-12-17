@@ -520,3 +520,10 @@ body.centers-view .sc-field{grid-template-columns:minmax(92px,.34fr) minmax(0,1f
 body.centers-view .sc-field b{font-size:10px;color:#a9bad0}
 body.centers-view .sc-field span{font-size:12px;line-height:1.45;color:#edf5ff;font-weight:500}
 @media(max-width:700px){body.centers-view .sc-languages{grid-template-columns:1fr}body.centers-view .sc-card{padding:10px}body.centers-view .sc-field{grid-template-columns:minmax(100px,.35fr) minmax(0,1fr)}body.centers-view .sc-field b{grid-column:auto}}
+
+
+/* Service Center card header: title left, combined codes right */
+body.centers-view .sc-card-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+body.centers-view .sc-card-head h3{margin:0;flex:1 1 260px;min-width:0;font-size:16px;line-height:1.4}
+body.centers-view .sc-code{display:inline-block;flex:0 1 auto;max-width:100%;white-space:normal;text-align:right;font-size:16px;line-height:1.4;letter-spacing:0;font-weight:700;color:#eaf6ff;background:#1b3855;border:1px solid #31516d;padding:6px 11px;border-radius:8px}
+@media(max-width:700px){body.centers-view .sc-card-head{align-items:flex-start;gap:8px}body.centers-view .sc-card-head h3{flex-basis:100%}body.centers-view .sc-code{text-align:left;font-size:14px}}
