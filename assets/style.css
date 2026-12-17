@@ -234,3 +234,11 @@ input,select,button{font-family:inherit}
 .admin-profile-dialog form{display:grid;gap:14px}.admin-profile-dialog label{display:grid;gap:7px;color:#d5e5f4;font-size:13px}
 #adminEditMessage,#adminProfileMessage{color:#7de0ed;font-size:12px;min-height:16px}
 @media(max-width:600px){.admin-edit-fields{grid-template-columns:1fr}.admin-edit-wide{grid-column:auto}.admin-subdialog{padding:16px}.admin-account{max-width:100%;font-size:12px}}
+
+.detail-eyebrow{display:inline-block;padding:7px 12px;border-radius:9px;background:linear-gradient(120deg,#174b78,#176c83);color:#e8f8ff!important;font-size:12px!important;font-weight:900!important;letter-spacing:1.5px!important;border:1px solid #3a7897;box-shadow:0 5px 16px #061a2b55}
+.warranty-detailrow{border-color:#3c7790!important;background:linear-gradient(135deg,#173b58,#142d48)!important}
+.warranty-detailrow b{color:#8eddf0!important;font-size:12px!important;font-weight:900!important}
+.warranty-detailrow span{color:#fff!important;font-size:15px!important;font-weight:800!important;line-height:1.55}
+.no-warranty{background:#392d22!important;border:1px solid #89643d;color:#ffe0b5!important;font-weight:650}
+.datebox{border:1px solid #355b79}
+.datebox label{font-weight:850}
