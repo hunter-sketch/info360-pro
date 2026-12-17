@@ -320,3 +320,21 @@ input,select,button{font-family:inherit}
 /* Model result cards: give warranty metadata and detail action clear breathing room */
 .resultcard .textbtn{display:inline-flex;align-items:center;margin-top:10px;}
 .resultcard .model-meta{margin-bottom:2px;}
+
+
+/* Admin-only editor opened from the selected model details */
+.inline-editor-modal{z-index:1100}
+.inline-record-editor{width:min(780px,100%);max-height:90vh;overflow:auto}
+.inline-record-editor .modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #29415e;padding-bottom:12px;margin-bottom:12px}
+.inline-record-editor .modal-head h3{margin:0;color:#f2f7ff;font-size:20px}
+.inline-record-editor .modal-head button{background:#193550;border:1px solid #45617d;border-radius:9px;color:#fff;font-size:23px;width:38px;height:38px;cursor:pointer}
+.inline-editor-note{color:#a9bfd5;font-size:13px;line-height:1.55}
+.inline-record-editor form{display:grid;gap:13px}
+.inline-record-editor textarea{width:100%;box-sizing:border-box;background:#09182a;color:#f3f8ff;border:1px solid #3b5874;border-radius:9px;padding:12px;font:12px/1.55 ui-monospace,monospace;resize:vertical}
+.inline-record-editor #inlineEditorMessage{color:#ffb5bd;font-size:13px;min-height:18px}
+.inline-record-editor .modal-actions{display:flex;justify-content:flex-end;gap:10px}
+.inline-record-editor .modal-actions button{border:1px solid #45617d;border-radius:9px;padding:10px 16px;background:#193550;color:#eef6ff;font-weight:750;cursor:pointer}
+.inline-record-editor .modal-actions button[type=submit]{background:linear-gradient(135deg,#087c99,#1765a4);border-color:#2b9cbd}
+.inline-record-editor button:disabled{opacity:.55;cursor:wait}
+.detail-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.inline-admin-edit{border:1px solid #2c9fbd!important;background:linear-gradient(135deg,#124d68,#173d67)!important;color:#e7faff!important}

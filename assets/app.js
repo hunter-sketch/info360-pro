@@ -19,7 +19,7 @@ function setView(v){
  $('#sectionName').textContent=cfg[v][0];$('#sectionTitle').textContent=cfg[v][0];rows=getRows(v);render();
 }
 function searchableModels(){
- const records=(DB.models||[]).map(m=>({...m,modelNameMatches:[...(m.modelNameMatches||[])]}));
+ const records=(DB.models||[]).map(m=>({...m,__dbRecordId:finderRecordIds.get(m)?.id||null,modelNameMatches:[...(m.modelNameMatches||[])]}));
  const byCode=new Map(),byMaterial=new Map();
  records.forEach(m=>{
   const code=clean(m.marketingCode).toLowerCase();if(code&&!byCode.has(code))byCode.set(code,m);
@@ -146,6 +146,60 @@ function wireDate(text){
   input.focus();
  });
 }
+ let finderAdminSession=false;
+ function inlineEditorEscape(value){return String(value??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')}
+ async function addInlineAdminEdit(model,warranty,linkedWarranty){
+  const panel=el('modelPanel');if(!panel)return;
+  const modelRef=model?.__dbRecordId?{id:model.__dbRecordId,type:'model'}:(finderRecordIds.get(model)||null);
+  const warrantyRef=finderRecordIds.get(warranty)||finderRecordIds.get(linkedWarranty)||null;
+  if(!modelRef&&!warrantyRef)return;
+  try{
+   const {data:{user}}=await sb.auth.getUser();if(!user)return;
+   const {data:allowed,error}=await sb.rpc('is_current_user_admin');
+   if(error||allowed!==true)return;
+   const button=document.createElement('button');button.type='button';button.id='inlineAdminEdit';button.className='copybtn inline-admin-edit';button.textContent='✎ Edit model & warranty (Admin)';
+   const actions=panel.querySelector('.detail-actions');if(actions)actions.appendChild(button);
+   const warrantyObject=warrantyRef&&warrantyRef.type==='warranty'?(finderRecordIds.get(warranty)?.id===warrantyRef.id?warranty:linkedWarranty):null;
+   button.addEventListener('click',()=>openInlineRecordEditor(model,warrantyObject,modelRef,warrantyRef));
+  }catch(error){console.warn('Inline admin permission check failed.',error)}
+ }
+ function openInlineRecordEditor(model,warranty,modelRef,warrantyRef){
+  let modal=el('inlineRecordEditor');
+  if(!modal){modal=document.createElement('div');modal.id='inlineRecordEditor';modal.className='admin-modal inline-editor-modal';modal.innerHTML='<section class="admin-dialog inline-record-editor"><div class="modal-head"><h3>Edit model & warranty</h3><button type="button" id="inlineEditorClose" aria-label="Close">×</button></div><p class="inline-editor-note">Edit JSON to add, change, or remove individual fields. Only the selected records are saved.</p><form id="inlineRecordEditorForm"><label class="admin-edit-field admin-edit-wide">Model details (JSON)<textarea id="inlineModelJson" rows="12" spellcheck="false"></textarea></label><label class="admin-edit-field admin-edit-wide">Warranty details (JSON)<textarea id="inlineWarrantyJson" rows="8" spellcheck="false"></textarea></label><p id="inlineEditorMessage" role="status"></p><div class="modal-actions"><button type="button" id="inlineEditorCancel">Cancel</button><button type="submit" id="inlineEditorSave">Save changes</button></div></form></section>';document.body.appendChild(modal)}
+  const modelPayload={...(model||{})};delete modelPayload.__dbRecordId;
+  el('inlineModelJson').value=JSON.stringify(modelPayload,null,2);
+  el('inlineWarrantyJson').value=JSON.stringify(warranty||{model:model?.marketingCode||model?.searchKeyword||model?.sku||'',product:model?.product||'',category:'',warranty:''},null,2);
+  el('inlineEditorMessage').textContent='';modal.classList.remove('hidden');
+  const close=()=>modal.classList.add('hidden');el('inlineEditorClose').onclick=close;el('inlineEditorCancel').onclick=close;
+  el('inlineRecordEditorForm').onsubmit=async event=>{
+   event.preventDefault();const save=el('inlineEditorSave'),message=el('inlineEditorMessage');save.disabled=true;message.textContent='Checking Admin permission…';
+   try{
+    const {data:{user}}=await sb.auth.getUser();const {data:allowed,error:authError}=await sb.rpc('is_current_user_admin');
+    if(!user||authError||allowed!==true)throw new Error('Admin permission is required. Please sign in again.');
+    const modelData=JSON.parse(el('inlineModelJson').value),warrantyData=JSON.parse(el('inlineWarrantyJson').value);
+    if(!modelData||typeof modelData!=='object'||Array.isArray(modelData))throw new Error('Model JSON must be an object.');
+    if(!warrantyData||typeof warrantyData!=='object'||Array.isArray(warrantyData))throw new Error('Warranty JSON must be an object.');
+    if(!modelRef&&!warrantyRef)throw new Error('No exact database record was linked to this result.');
+    if(modelRef){
+     const {data,error}=await sb.from('app_records').update({payload:modelData,updated_at:new Date().toISOString()}).eq('id',modelRef.id).eq('record_type','model').select('id').maybeSingle();
+     if(error)throw error;if(!data)throw new Error('Model record was not updated. Check database permissions.');
+    }
+    if(warrantyRef&&warrantyRef.type==='warranty'){
+     const {data,error}=await sb.from('app_records').update({payload:warrantyData,updated_at:new Date().toISOString()}).eq('id',warrantyRef.id).eq('record_type','warranty').select('id').maybeSingle();
+     if(error)throw error;if(!data)throw new Error('Warranty record was not updated. Check database permissions.');
+    }else{
+     const modelKey=modelData.marketingCode||modelData.searchKeyword||modelData.sku||warrantyData.model;
+     if(!String(modelKey||'').trim())throw new Error('Add a model identifier in Warranty JSON before creating a warranty record.');
+     warrantyData.model=warrantyData.model||modelKey;
+     warrantyData.product=warrantyData.product||modelData.product||'';
+     const {error}=await sb.from('app_records').insert({record_type:'warranty',source_id:'inline-warranty-'+(modelRef?.id||'new')+'-'+Date.now(),payload:warrantyData});
+     if(error)throw error;
+    }
+    close();await loadLiveFinderData();toast('Model and warranty saved');
+   }catch(error){message.textContent=error.message||'Save failed.'}
+   finally{save.disabled=false}
+  };
+ }
 function showDetail(r){
  chosen=r;$('#modelPanel').classList.remove('hidden');
  if(r.model||r.warrantyRecord){
@@ -157,8 +211,9 @@ function showDetail(r){
   let linkedWarranty=(DB.warrantyRecords||[]).find(x=>warrantyKeys.includes(clean(x.model).toLowerCase().replace(/[^a-z0-9]/g,'')));
   let warrantyText=w.warranty||m.warranty||linkedWarranty?.warranty||'';
   let details=[['SKU',m.sku],['Marketing Code',m.marketingCode],['Search Keyword',m.searchKeyword],['Brand',m.brand],['Product',m.product],['Category',w.category],['Model',w.model],['Material',matches.map(x=>x.material).filter(Boolean).join(', ')],['Model Description',matches.map(x=>x.materialDescription).filter(Boolean).join(' / ')]].filter(x=>clean(x[1]));
-  $('#modelPanel').innerHTML=`<div class="paneltop"><div><small class="detail-eyebrow">WARRANTY DETAILS</small><h3>${esc(title)}</h3><p>${esc([m.brand||'',m.product||w.product||'',w.category||''].filter(Boolean).join(' · '))}</p></div><button id="closePanel">×</button></div><div class="detailgrid">${details.map(x=>`<div class="detailrow"><b>${esc(x[0])}</b><span>${esc(x[1])}</span></div>`).join('')}${!details.length?`<div class="detailrow"><b>Model</b><span>${esc(w.model||'Not Available')}</span></div>`:''}<div class="detailrow warranty-detailrow"><b>Warranty Coverage</b><span>${esc(warrantyText||'Not Available')}</span></div></div>${datePanel(warrantyText)}<button class="copybtn" id="copyModel">Copy product information</button>`;
+  $('#modelPanel').innerHTML=`<div class="paneltop"><div><small class="detail-eyebrow">WARRANTY DETAILS</small><h3>${esc(title)}</h3><p>${esc([m.brand||'',m.product||w.product||'',w.category||''].filter(Boolean).join(' · '))}</p></div><button id="closePanel">×</button></div><div class="detailgrid">${details.map(x=>`<div class="detailrow"><b>${esc(x[0])}</b><span>${esc(x[1])}</span></div>`).join('')}${!details.length?`<div class="detailrow"><b>Model</b><span>${esc(w.model||'Not Available')}</span></div>`:''}<div class="detailrow warranty-detailrow"><b>Warranty Coverage</b><span>${esc(warrantyText||'Not Available')}</span></div></div>${datePanel(warrantyText)}<div class="detail-actions"><button class="copybtn" id="copyModel">Copy product information</button></div>`;
   wireDate(warrantyText);
+  addInlineAdminEdit(m,w,linkedWarranty);
   $('#copyModel').onclick=()=>copyText([...details.map(x=>x.join(': ')),`Warranty: ${warrantyText}`].join('\n'));
  }else{
   let vals=r.values.map(clean).filter(Boolean);$('#modelPanel').innerHTML=`<div class="paneltop"><div><small>${esc(r.sheet)} · DATABASE RECORD</small><h3>${esc(vals[1]||vals[0]||r.sheet)}</h3><p>${esc(vals.join(' · '))}</p></div><button id="closePanel">×</button></div><button class="copybtn" id="copyRecord">Copy record</button>`;$('#copyRecord').onclick=()=>copyText(vals.join('\n'));
@@ -215,10 +270,11 @@ document.addEventListener('click',e=>{if(!e.target.closest('.searchwrap'))$('#su
  let adminPage=0,adminRows=[],adminTotal=0;
  const pageSize=25;
  const msg=(s,bad=false)=>{el('adminMessage').textContent=s;el('adminMessage').className=bad?'error':''};
+ const finderRecordIds=new WeakMap();
  async function fetchAllFinderRecords(type){
   const rows=[];let from=0,batchSize=1000;
   while(true){
-   const {data,error}=await sb.from('app_records').select('payload').eq('record_type',type).order('id').range(from,from+batchSize-1);
+   const {data,error}=await sb.from('app_records').select('id,payload').eq('record_type',type).order('id').range(from,from+batchSize-1);
    if(error)throw error;
    const batch=data||[];rows.push(...batch);
    if(batch.length<batchSize)break;
@@ -229,7 +285,9 @@ document.addEventListener('click',e=>{if(!e.target.closest('.searchwrap'))$('#su
  async function loadLiveFinderData(){
   try{
    const [models,warranties]=await Promise.all([fetchAllFinderRecords('model'),fetchAllFinderRecords('warranty')]);
-   if(typeof DB!=='undefined'){DB.models=models.map(x=>x.payload);DB.warrantyRecords=warranties.map(x=>x.payload);
+   if(typeof DB!=='undefined'){
+    DB.models=models.map(x=>{const p=x.payload||{};finderRecordIds.set(p,{id:x.id,type:'model'});return p});
+    DB.warrantyRecords=warranties.map(x=>{const p=x.payload||{};finderRecordIds.set(p,{id:x.id,type:'warranty'});return p});
     el('modelCount').textContent=DB.models.length.toLocaleString()+' records';
     el('warrantyCount').textContent=DB.warrantyRecords.length.toLocaleString()+' records';
     if(view==='models'||view==='warranty')render();
@@ -246,6 +304,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('.searchwrap'))$('#su
   const {data,error}=await sb.rpc('is_current_user_admin');
   if(error||data!==true){await sb.auth.signOut();el('adminLogin').classList.remove('hidden');el('adminPanel').classList.add('hidden');msg('This account does not have Admin permission.',true);return}
   el('adminLogin').classList.add('hidden');el('adminPanel').classList.remove('hidden');
+  finderAdminSession=true;
   const currentUser=(await sb.auth.getUser()).data.user;el('adminWelcome').textContent='Logged in as '+(currentUser.email||'Admin');el('adminDisplayName').value=currentUser.user_metadata?.display_name||'Admin';
   adminPage=0;await loadAdminRecords();
  }
