@@ -1,7 +1,8 @@
 const finderRecordIds=new WeakMap();
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 let DB={},DQM={},view='dashboard',rows=[],page=0,filtered=[],chosen=null,dqmPage=0,dqmFiltered=[],DQM_CACHE=null;
-const cfg={models:['Model Finder',['Model']],warranty:['Warranty Finder',['Model & Warranty']],centers:['Service Centers',['17 Service Center']],all:['All Information',null],dqm:['DQM Message',null]};
+const cfg={models:['Model Finder',['Model']],warranty:['Warranty Finder',['Model & Warranty']],centers:['Service Centers',['17 Service Center']],all:['All Information',null],dqm:['DQM Message',null],'shop-address':['Shop Address',null],'service-charge':['Service Charge',null],'shop-codes':['Shop Codes',null]};
+const maintenanceViews=new Set(['shop-address','service-charge','shop-codes']);
 const clean=x=>x==null?'':String(x).trim(), esc=x=>clean(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nonempty=r=>r?.some(x=>clean(x));
 function sheetRows(name){let a=DB.sheets?.[name]?.rows||[],start=(name==='Model & Warranty'||name==='Service Charge')?2:1;return a.slice(start).filter(nonempty).map(r=>({sheet:name,values:r,search:r.map(clean).join(' ')}))}
@@ -14,10 +15,11 @@ function setView(v){
  document.body.classList.toggle('centers-view',v==='centers');
  if(location.hash!=='#'+v)history.replaceState(null,'',location.pathname+location.search+'#'+v);
  page=0;dqmPage=0;chosen=null;clearWorkspace();
- $('#home').classList.toggle('hidden',v!=='dashboard');$('#workspace').classList.toggle('hidden',v==='dashboard'||v==='dqm');$('#dqmWorkspace').classList.toggle('hidden',v!=='dqm');
+ $('#home').classList.toggle('hidden',v!=='dashboard');$('#workspace').classList.toggle('hidden',v==='dashboard'||v==='dqm'||maintenanceViews.has(v));$('#dqmWorkspace').classList.toggle('hidden',v!=='dqm');$('#maintenanceWorkspace').classList.toggle('hidden',!maintenanceViews.has(v));
  $$('[data-nav]').forEach(b=>b.classList.toggle('active',b.dataset.nav===v));$('#nav').classList.remove('open');
  if(v==='dashboard')return;
  if(v==='dqm'){renderDqm();return}
+ if(maintenanceViews.has(v)){$('#maintenanceSectionName').textContent=cfg[v][0];return}
  $('#sectionName').textContent=cfg[v][0];$('#sectionTitle').textContent=cfg[v][0];rows=getRows(v);render();
 }
 function searchableModels(){
