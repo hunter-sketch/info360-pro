@@ -81,8 +81,8 @@ function render(){
   let vals=r.values.filter(x=>clean(x));return `<article class="resultcard"><div class="resulthead"><b>${esc(vals[1]||vals[0]||r.sheet)}</b><span>${esc(r.sheet)}</span></div><p>${esc(vals.slice(2).join(' · '))}</p><button class="textbtn" data-detail="${page*30+i}">View details ↗</button></article>`;
  }).join('')||'<div class="empty">No matching information found. Try another keyword.</div>';
  if(view==='centers'){
-  $('[data-copy-value]').forEach(b=>b.onclick=()=>copyText(b.dataset.copyValue));
-  $('[data-copy-center]').forEach(b=>b.onclick=()=>{const c=getServiceCenters().find(x=>x.code===b.dataset.copyCenter);if(c)copyText([c.name,c.bn[0],'English Address: '+c.address,'বাংলা ঠিকানা: '+c.bn[1],'Primary: '+c.phone,'Secondary: '+c.phone2,'Email: '+c.email,'Opening Hours: '+serviceHours.en,'খোলার সময়: '+serviceHours.bn].filter(Boolean).join('\\n'))});
+  $$('[data-copy-value]').forEach(b=>b.onclick=()=>copyText(b.dataset.copyValue));
+  $$('[data-copy-center]').forEach(b=>b.onclick=()=>{const c=getServiceCenters().find(x=>x.code===b.dataset.copyCenter);if(c)copyText([c.name,c.bn[0],'English Address: '+c.address,'বাংলা ঠিকানা: '+c.bn[1],'Primary: '+c.phone,'Secondary: '+c.phone2,'Email: '+c.email,'Opening Hours: '+serviceHours.en,'খোলার সময়: '+serviceHours.bn].filter(Boolean).join('\n'))});
  }
  const pages=Math.ceil(filtered.length/30);$('#pagination').innerHTML=pages>1?`<button id="prev" ${page===0?'disabled':''}>← Previous</button><span>Page ${page+1} of ${pages}</span><button id="next" ${page>=pages-1?'disabled':''}>Next →</button>`:'';
  $('#prev')?.addEventListener('click',()=>{page--;render()});$('#next')?.addEventListener('click',()=>{page++;render()});
