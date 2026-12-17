@@ -186,7 +186,7 @@ function renderDqm(){
 }
 function init(){
  Promise.all([fetch('data/database.json').then(r=>{if(!r.ok)throw Error('Database could not load');return r.json()}),fetch('data/dqm.json').then(r=>{if(!r.ok)throw Error('DQM database could not load');return r.json()})]).then(([db,dqm])=>{
- DB=db;DQM=dqm;$('#modelCount').textContent=(DB.models||[]).length.toLocaleString()+' records';$('#warrantyCount').textContent=(DB.warrantyRecords||[]).length.toLocaleString()+' records';$('#centerCount').textContent=(DB.sheets['17 Service Center'].rows.length-1)+' locations';$('#shopCount').textContent=(DB.sheets['Area Maps & Shop Address'].rows.length-1)+' addresses';$('#chargeCount').textContent=(DB.sheets['Service Charge'].rows.length-2)+' entries';$('#problemCount').textContent='Search database';$('#codeCount').textContent=(DB.sheets['Shop Code'].rows.length-1)+' records';$('#dqmCountTile').textContent=dqmEntries().length.toLocaleString()+' records';
+ DB=db;DQM=dqm;$('#modelCount').textContent=(DB.models||[]).length.toLocaleString()+' records';$('#warrantyCount').textContent=(DB.warrantyRecords||[]).length.toLocaleString()+' records';$('#centerCount').textContent=(DB.sheets['17 Service Center'].rows.length-1)+' locations';$('#shopCount').textContent=(DB.sheets['Area Maps & Shop Address'].rows.length-1)+' addresses';$('#chargeCount').textContent=(DB.sheets['Service Charge'].rows.length-2)+' entries';$('#problemCount').textContent='Search database';$('#codeCount').textContent=(DB.sheets['Shop Code'].rows.length-1)+' records';$('#dqmCountTile').textContent=dqmEntries().length.toLocaleString()+' records';window.dispatchEvent(new Event('finder-db-ready'));
  }).catch(e=>{console.error(e);$('#loadError').textContent='Database could not load. Please refresh the page.'});
 }
 $$('[data-nav]').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.nav)));$('#back').onclick=()=>setView('dashboard');$('#sectionSearch').oninput=()=>{page=0;chosen=null;$('#modelPanel').classList.add('hidden');render()};$('#clear').onclick=()=>{$('#sectionSearch').value='';page=0;chosen=null;$('#modelPanel').classList.add('hidden');render()};
@@ -326,5 +326,5 @@ document.addEventListener('click',e=>{if(!e.target.closest('.searchwrap'))$('#su
  const adminBtn=document.querySelector('.footer-admin');
  if(adminBtn){adminBtn.removeAttribute('aria-disabled');adminBtn.style.cursor='pointer';adminBtn.innerHTML='<span>♙</span><b>Admin Login</b><small>Secure access</small>';adminBtn.setAttribute('role','button');adminBtn.tabIndex=0;adminBtn.onclick=showAdmin;adminBtn.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();showAdmin()}}}
  sb.auth.onAuthStateChange((_event,session)=>{if(!session&& !el('adminModal').classList.contains('hidden')){el('adminPanel').classList.add('hidden')}});
- setTimeout(loadLiveFinderData,1200);
+ window.addEventListener('finder-db-ready',loadLiveFinderData);
 })();
