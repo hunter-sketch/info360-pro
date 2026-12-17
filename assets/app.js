@@ -337,7 +337,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('.searchwrap'))$('#su
   }catch(e){console.warn('Live finder data unavailable; static database remains active.',e)}
  }
  async function showAdmin(){
-  el('adminModal').classList.remove('hidden');el('adminPassword').value='';msg('');
+  el('adminModal').classList.remove('hidden');el('adminEmail').value='';el('adminPassword').value='';msg('');
   const {data:{session}}=await sb.auth.getSession();
   if(session)await checkAdmin();
   else {el('adminLogin').classList.remove('hidden');el('adminPanel').classList.add('hidden')}
