@@ -151,14 +151,15 @@ function wireDate(text){
  function inlineEditorEscape(value){return String(value??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')}
  async function addInlineAdminEdit(model,warranty,linkedWarranty){
   const panel=el('modelPanel');if(!panel)return;
+  const client=window.__singerInfoSupabase;if(!client){console.warn('Admin editor: Supabase client is not available on window.');return}
   const modelRef=model?.__dbRecordId?{id:model.__dbRecordId,type:'model'}:(finderRecordIds.get(model)||null);
   const warrantyRef=finderRecordIds.get(warranty)||finderRecordIds.get(linkedWarranty)||null;
-  if(!modelRef&&!warrantyRef)return;
   try{
-   const {data:{user}}=await sb.auth.getUser();if(!user)return;
-   const {data:allowed,error}=await sb.rpc('is_current_user_admin');
+   const {data:{user},error:userError}=await client.auth.getUser();if(userError||!user)return;
+   const {data:allowed,error}=await client.rpc('is_current_user_admin');
    if(error||allowed!==true)return;
    const actions=panel.querySelector('.paneltop-actions');if(!actions)return;
+   if(panel.querySelector('#inlineAdminEdit'))return;
    const button=document.createElement('button');button.type='button';button.id='inlineAdminEdit';button.className='copybtn inline-admin-edit';button.textContent='✎ Edit';button.title='Edit this model and its warranty';
    actions.insertBefore(button,actions.querySelector('#closePanel'));
    const warrantyObject=warrantyRef&&warrantyRef.type==='warranty'?(finderRecordIds.get(warranty)?.id===warrantyRef.id?warranty:linkedWarranty):null;
@@ -176,25 +177,26 @@ function wireDate(text){
   el('inlineRecordEditorForm').onsubmit=async event=>{
    event.preventDefault();const save=el('inlineEditorSave'),message=el('inlineEditorMessage');save.disabled=true;message.textContent='Checking Admin permission…';
    try{
-    const {data:{user}}=await sb.auth.getUser();const {data:allowed,error:authError}=await sb.rpc('is_current_user_admin');
+    const client=window.__singerInfoSupabase;if(!client)throw new Error('Supabase client is unavailable. Refresh the page and sign in again.');
+    const {data:{user}}=await client.auth.getUser();const {data:allowed,error:authError}=await client.rpc('is_current_user_admin');
     if(!user||authError||allowed!==true)throw new Error('Admin permission is required. Please sign in again.');
     const modelData=JSON.parse(el('inlineModelJson').value),warrantyData=JSON.parse(el('inlineWarrantyJson').value);
     if(!modelData||typeof modelData!=='object'||Array.isArray(modelData))throw new Error('Model JSON must be an object.');
     if(!warrantyData||typeof warrantyData!=='object'||Array.isArray(warrantyData))throw new Error('Warranty JSON must be an object.');
     if(!modelRef&&!warrantyRef)throw new Error('No exact database record was linked to this result.');
     if(modelRef){
-     const {data,error}=await sb.from('app_records').update({payload:modelData,updated_at:new Date().toISOString()}).eq('id',modelRef.id).eq('record_type','model').select('id').maybeSingle();
+     const {data,error}=await client.from('app_records').update({payload:modelData,updated_at:new Date().toISOString()}).eq('id',modelRef.id).eq('record_type','model').select('id').maybeSingle();
      if(error)throw error;if(!data)throw new Error('Model record was not updated. Check database permissions.');
     }
     if(warrantyRef&&warrantyRef.type==='warranty'){
-     const {data,error}=await sb.from('app_records').update({payload:warrantyData,updated_at:new Date().toISOString()}).eq('id',warrantyRef.id).eq('record_type','warranty').select('id').maybeSingle();
+     const {data,error}=await client.from('app_records').update({payload:warrantyData,updated_at:new Date().toISOString()}).eq('id',warrantyRef.id).eq('record_type','warranty').select('id').maybeSingle();
      if(error)throw error;if(!data)throw new Error('Warranty record was not updated. Check database permissions.');
     }else{
      const modelKey=modelData.marketingCode||modelData.searchKeyword||modelData.sku||warrantyData.model;
      if(!String(modelKey||'').trim())throw new Error('Add a model identifier in Warranty JSON before creating a warranty record.');
      warrantyData.model=warrantyData.model||modelKey;
      warrantyData.product=warrantyData.product||modelData.product||'';
-     const {error}=await sb.from('app_records').insert({record_type:'warranty',source_id:'inline-warranty-'+(modelRef?.id||'new')+'-'+Date.now(),payload:warrantyData});
+     const {error}=await client.from('app_records').insert({record_type:'warranty',source_id:'inline-warranty-'+(modelRef?.id||'new')+'-'+Date.now(),payload:warrantyData});
      if(error)throw error;
     }
     close();await loadLiveFinderData();toast('Model and warranty saved');
@@ -266,7 +268,8 @@ document.addEventListener('click',e=>{if(!e.target.closest('.searchwrap'))$('#su
 (()=>{
  const SUPABASE_URL='https://kyzfmsvrbioamtyydxeb.supabase.co';
  const SUPABASE_KEY='sb_publishable_Vi_JKaOXUVYkW55arv0DtQ_A55HiO1U';
- const sb=window.supabase?.createClient(SUPABASE_URL,SUPABASE_KEY);
+ window.__singerInfoSupabase=window.supabase?.createClient(SUPABASE_URL,SUPABASE_KEY);
+ const sb=window.__singerInfoSupabase;
  if(!sb){console.error('Supabase client did not load');return}
  const el=id=>document.getElementById(id);
  let adminPage=0,adminRows=[],adminTotal=0;
