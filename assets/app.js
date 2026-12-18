@@ -243,19 +243,56 @@ async function addInlineAdminEdit(model,warranty,linkedWarranty){
     const modelData=collectInlineFieldGroup('inlineModelFieldRows'),warrantyData=collectInlineFieldGroup('inlineWarrantyFieldRows');
     if(!modelData||!Object.keys(modelData).length)throw new Error('Model information cannot be empty.');
     if(!warrantyData||!Object.keys(warrantyData).length)throw new Error('Warranty information cannot be empty.');
-    if(!modelRef&&!warrantyRef)throw new Error('No exact database record was linked to this result.');
-    if(modelRef){
-     const {data,error}=await client.from('app_records').update({payload:modelData,updated_at:new Date().toISOString()}).eq('id',modelRef.id).eq('record_type','model').select('id').maybeSingle();
-     if(error)throw error;if(!data)throw new Error('Model record was not updated. Check database permissions.');
+    const modelKey=String(modelData.marketingCode||modelData.searchKeyword||modelData.sku||warrantyData.model||'').trim();
+    if(!modelKey)throw new Error('A Marketing Code, Search Keyword, SKU or Model identifier is required to save warranty information.');
+    const normalizeKey=value=>String(value??'').toLowerCase().replace(/[^a-z0-9]/g,'');
+    const key=normalizeKey(modelKey);
+    modelData.marketingCode=modelData.marketingCode||modelKey;
+    warrantyData.model=modelKey;
+    warrantyData.product=warrantyData.product||modelData.product||'';
+
+    // Resolve records by their stable model identifiers when the in-memory row
+    // reference is missing (for example, a static/source-only finder result).
+    let resolvedModelId=modelRef?.id||null;
+    if(!resolvedModelId){
+     const existingModels=await fetchAllFinderRecords('model');
+     const match=existingModels.find(row=>{
+      const p=row.payload||{};
+      return [p.marketingCode,p.searchKeyword,p.sku,p.material,...(p.modelNameMatches||[]).flatMap(x=>[x.marketingCode,x.material])]
+       .some(value=>normalizeKey(value)===key);
+     });
+     resolvedModelId=match?.id||null;
     }
-    if(warrantyRef&&warrantyRef.type==='warranty'){
-     const {data,error}=await client.from('app_records').update({payload:warrantyData,updated_at:new Date().toISOString()}).eq('id',warrantyRef.id).eq('record_type','warranty').select('id').maybeSingle();
-     if(error)throw error;if(!data)throw new Error('Warranty record was not updated. Check database permissions.');
+    if(resolvedModelId){
+     const {data,error}=await client.from('app_records').update({payload:modelData,updated_at:new Date().toISOString()}).eq('id',resolvedModelId).eq('record_type','model').select('id').maybeSingle();
+     if(error)throw error;
+     if(!data)throw new Error('The matching model record could not be updated. Check Admin permissions.');
     }else{
-     const modelKey=modelData.marketingCode||modelData.searchKeyword||modelData.sku||warrantyData.model;
-     if(!String(modelKey||'').trim())throw new Error('Add a model identifier in Warranty Information before creating a warranty record.');
-     warrantyData.model=warrantyData.model||modelKey;warrantyData.product=warrantyData.product||modelData.product||'';
-     const {error}=await client.from('app_records').insert({record_type:'warranty',source_id:'inline-warranty-'+(modelRef?.id||'new')+'-'+Date.now(),payload:warrantyData});
+     const {data,error}=await client.from('app_records').insert({
+      record_type:'model',
+      source_id:'inline-model-'+key,
+      payload:modelData
+     }).select('id').single();
+     if(error)throw error;
+     resolvedModelId=data.id;
+    }
+
+    let resolvedWarrantyId=warrantyRef?.type==='warranty'?warrantyRef.id:null;
+    if(!resolvedWarrantyId){
+     const existingWarranties=await fetchAllFinderRecords('warranty');
+     const match=existingWarranties.find(row=>normalizeKey(row.payload?.model)===key);
+     resolvedWarrantyId=match?.id||null;
+    }
+    if(resolvedWarrantyId){
+     const {data,error}=await client.from('app_records').update({payload:warrantyData,updated_at:new Date().toISOString()}).eq('id',resolvedWarrantyId).eq('record_type','warranty').select('id').maybeSingle();
+     if(error)throw error;
+     if(!data)throw new Error('The matching warranty record could not be updated. Check Admin permissions.');
+    }else{
+     const {error}=await client.from('app_records').insert({
+      record_type:'warranty',
+      source_id:'inline-warranty-'+key,
+      payload:warrantyData
+     });
      if(error)throw error;
     }
     close();await loadLiveFinderData();toast('Model and warranty saved');
