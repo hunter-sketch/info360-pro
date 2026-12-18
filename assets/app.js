@@ -221,7 +221,18 @@ async function addInlineAdminEdit(model,warranty,linkedWarranty){
    return '<div class="inline-visual-field" data-field-row data-key="'+inlineEditorEscape(k)+'" data-kind="'+type+'"><label>'+inlineEditorEscape(inlineEditorLabel(k))+'</label>'+(type==='boolean'?'<input data-value type="checkbox" '+(v?'checked':'')+'>':type==='json'?'<textarea data-value rows="3">'+inlineEditorEscape(JSON.stringify(v,null,2))+'</textarea>':'<input data-value type="'+type+'" value="'+inlineEditorEscape(v)+'">')+'<button type="button" class="inline-remove-field" data-remove-field>Remove</button></div>';
   }).join('');
  }
- function openInlineRecordEditor(model,warranty,modelRef,warrantyRef){
+ async function fetchFinderRecords(client,type){
+ const rows=[];let from=0;const batchSize=1000;
+ while(true){
+  const {data,error}=await client.from('app_records').select('id,payload').eq('record_type',type).order('id').range(from,from+batchSize-1);
+  if(error)throw error;
+  const batch=data||[];rows.push(...batch);
+  if(batch.length<batchSize)break;
+  from+=batchSize;
+ }
+ return rows;
+}
+function openInlineRecordEditor(model,warranty,modelRef,warrantyRef){
   let modal=inlineEditorEl('inlineRecordEditor');
   if(!modal){modal=document.createElement('div');modal.id='inlineRecordEditor';modal.className='admin-modal inline-editor-modal';modal.innerHTML='<section class="admin-dialog inline-record-editor"><div class="modal-head"><h3>Edit model & warranty</h3><button type="button" id="inlineEditorClose" aria-label="Close">×</button></div><p class="inline-editor-note">প্রতিটি তথ্য আলাদা বক্সে পরিবর্তন করুন। নতুন Field যোগ বা অপ্রয়োজনীয় Field Remove করতে পারবেন।</p><form id="inlineRecordEditorForm"><div id="inlineModelFields"></div><div id="inlineWarrantyFields"></div><p id="inlineEditorMessage" role="status"></p><div class="modal-actions"><button type="button" id="inlineEditorCancel">Cancel</button><button type="submit" id="inlineEditorSave">Save changes</button></div></form></section>';document.body.appendChild(modal)}
   const modelPayload={...(model||{})};delete modelPayload.__dbRecordId;
@@ -255,7 +266,7 @@ async function addInlineAdminEdit(model,warranty,linkedWarranty){
     // reference is missing (for example, a static/source-only finder result).
     let resolvedModelId=modelRef?.id||null;
     if(!resolvedModelId){
-     const existingModels=await fetchAllFinderRecords('model');
+     const existingModels=await fetchFinderRecords(client,'model');
      const match=existingModels.find(row=>{
       const p=row.payload||{};
       return [p.marketingCode,p.searchKeyword,p.sku,p.material,...(p.modelNameMatches||[]).flatMap(x=>[x.marketingCode,x.material])]
@@ -279,7 +290,7 @@ async function addInlineAdminEdit(model,warranty,linkedWarranty){
 
     let resolvedWarrantyId=warrantyRef?.type==='warranty'?warrantyRef.id:null;
     if(!resolvedWarrantyId){
-     const existingWarranties=await fetchAllFinderRecords('warranty');
+     const existingWarranties=await fetchFinderRecords(client,'warranty');
      const match=existingWarranties.find(row=>normalizeKey(row.payload?.model)===key);
      resolvedWarrantyId=match?.id||null;
     }
