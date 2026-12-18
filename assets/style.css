@@ -547,3 +547,39 @@ body.centers-view .sc-code{display:inline-block;flex:0 1 auto;max-width:100%;whi
 .maintenance-tiles .tile{min-height:150px}
 @media(max-width:900px){.maintenance-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:600px){.maintenance-tiles{grid-template-columns:1fr}}
+
+
+/* DQM template headings and language labels: stronger contrast */
+.dqm-card-head b{
+  color:#f5f9ff!important;
+  font-size:18px!important;
+  font-weight:850!important;
+  line-height:1.4;
+  letter-spacing:.15px;
+  text-shadow:0 1px 0 rgba(0,0,0,.18);
+}
+.dqm-tag{
+  color:#f4fbff!important;
+  background:#24506f!important;
+  border:1px solid #4d83a5!important;
+  font-size:12px!important;
+  font-weight:850!important;
+  letter-spacing:.055em!important;
+  padding:7px 11px!important;
+}
+.dqm-lang small{
+  color:#9cecff!important;
+  font-size:12px!important;
+  font-weight:900!important;
+  letter-spacing:.09em!important;
+  line-height:1.5;
+  text-shadow:0 1px 0 rgba(0,0,0,.2);
+}
+.dqm-lang{
+  border-color:#3a5875!important;
+}
+@media(max-width:640px){
+  .dqm-card-head b{font-size:17px!important}
+  .dqm-tag{font-size:11px!important}
+  .dqm-lang small{font-size:11px!important}
+}
