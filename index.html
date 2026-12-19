@@ -28,7 +28,7 @@ footer{padding:22px 0 26px;border-top:1px solid var(--line);display:flex;justify
 .developer-card{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;gap:17px;margin:20px 0 0;padding:17px 20px;border:1px solid rgba(111,231,238,.28);border-radius:19px;background:linear-gradient(112deg,rgba(24,57,87,.82),rgba(19,39,68,.72) 58%,rgba(35,47,83,.72));box-shadow:0 14px 38px rgba(0,0,0,.13),inset 0 1px rgba(255,255,255,.08);animation:developer-enter .85s .12s both}
 .developer-card:before{content:"";position:absolute;z-index:-1;inset:-1px;background:linear-gradient(110deg,transparent 15%,rgba(94,231,245,.12) 48%,transparent 78%);transform:translateX(-110%);animation:developer-sheen 6s ease-in-out infinite}
 .developer-orbit{position:absolute;z-index:-1;width:170px;height:170px;border:1px solid rgba(94,231,245,.12);border-radius:50%;right:19%;top:-125px;box-shadow:0 0 0 18px rgba(94,231,245,.025),0 0 0 38px rgba(138,166,255,.025);animation:developer-orbit 12s linear infinite}
-.developer-avatar{flex:0 0 53px;width:53px;height:53px;display:grid;place-items:center;border-radius:16px;background:linear-gradient(140deg,#5ee7f5,#8aa6ff);color:#10223c;font-size:16px;font-weight:950;letter-spacing:-1px;box-shadow:0 7px 25px rgba(94,231,245,.2);animation:developer-float 4s ease-in-out infinite}
+.developer-avatar{flex:0 0 53px;width:53px;height:53px;display:block;object-fit:cover;border-radius:16px;border:2px solid rgba(111,231,238,.55);box-shadow:0 7px 25px rgba(94,231,245,.2);animation:developer-float 4s ease-in-out infinite}
 .developer-copy{min-width:0;display:flex;flex-direction:column;gap:4px}
 .developer-kicker{display:flex;align-items:center;gap:7px;color:#80e5eb;font-size:9px;font-weight:850;letter-spacing:1.8px}
 .developer-live{width:6px;height:6px;border-radius:50%;background:#5ee7c1;box-shadow:0 0 0 4px rgba(94,231,193,.1);animation:pulse 1.8s infinite}
@@ -134,7 +134,7 @@ body[data-theme="light"] footer b{color:#46566b}
 </header>
 <aside class="developer-card" aria-label="Developer contact">
   <div class="developer-orbit" aria-hidden="true"></div>
-  <div class="developer-avatar" aria-hidden="true">MR</div>
+  <img class="developer-avatar" src="https://avatars.githubusercontent.com/u/186193147?v=4" alt="Mahfuzur Rahman GitHub profile picture" referrerpolicy="no-referrer">
   <div class="developer-copy">
     <span class="developer-kicker"><span class="developer-live"></span> DEVELOPER</span>
     <strong>Mahfuzur Rahman</strong>
