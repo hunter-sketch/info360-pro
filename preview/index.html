@@ -7,6 +7,25 @@
 <meta name="description" content="Singer Info — product model, warranty, service and DQM message finder.">
 <title>Singer Info | Product & Warranty Finder</title>
 <link rel="stylesheet" href="assets/style.css?v=20261218-19">
+<style>
+.developer-contact{position:relative;isolation:isolate;overflow:hidden;max-width:1172px;margin:20px auto 0;padding:17px 20px;display:flex;align-items:center;gap:16px;border:1px solid #315777;border-radius:18px;background:linear-gradient(112deg,#142b46,#10243b 62%,#1a2d4b);box-shadow:0 12px 32px #0003}
+.developer-contact:before{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(110deg,transparent 15%,#4dd7e81c 48%,transparent 78%);transform:translateX(-110%);animation:dev-sheen 6s ease-in-out infinite}
+.developer-contact:after{content:"";position:absolute;z-index:-1;width:155px;height:155px;right:18%;top:-118px;border:1px solid #4dd7e822;border-radius:50%;box-shadow:0 0 0 18px #4dd7e808,0 0 0 38px #8aa6ff08;animation:dev-orbit 14s linear infinite}
+.developer-avatar{flex:0 0 52px;height:52px;display:grid;place-items:center;border-radius:15px;background:linear-gradient(140deg,#4dd7e8,#7799ff);color:#092039;font-weight:950;font-size:16px;box-shadow:0 7px 24px #4dd7e833;animation:dev-float 4s ease-in-out infinite}
+.developer-details{min-width:0;display:flex;flex-direction:column;gap:3px}
+.developer-label{font-size:9px;font-weight:850;letter-spacing:1.8px;color:#78e4ed}
+.developer-name{font-size:16px;font-weight:800;color:#f0f7ff}
+.developer-note{font-size:11px;color:#b3c5da}
+.developer-mail{font-size:11px;color:#75dce8;text-decoration:none;overflow-wrap:anywhere}
+.developer-mail:hover{text-decoration:underline}
+.developer-contact-btn{margin-left:auto;flex-shrink:0;padding:10px 14px;border:1px solid #4dd7e855;border-radius:10px;background:#4dd7e814;color:#e4fbff;text-decoration:none;font-size:11px;font-weight:800;transition:transform .2s,background .2s}
+.developer-contact-btn:hover{transform:translateY(-2px);background:#4dd7e829}
+@keyframes dev-sheen{0%,55%{transform:translateX(-110%)}78%,100%{transform:translateX(110%)}}
+@keyframes dev-orbit{to{transform:rotate(360deg)}}
+@keyframes dev-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@media(max-width:600px){.developer-contact{margin:14px 14px 0;padding:14px;gap:11px;flex-wrap:wrap}.developer-avatar{flex-basis:45px;height:45px}.developer-details{flex:1}.developer-name{font-size:14px}.developer-note,.developer-mail{font-size:10px}.developer-contact-btn{margin-left:56px;padding:9px 11px}}
+@media(prefers-reduced-motion:reduce){.developer-contact:before,.developer-contact:after,.developer-avatar{animation:none!important}.developer-contact-btn{transition:none}}
+</style>
 </head>
 <body>
 <header class="top">
@@ -15,6 +34,16 @@
 <button class="nav active" data-nav="dashboard">Dashboard</button><button class="nav" data-nav="models">Model Finder</button><button class="nav" data-nav="warranty">Warranty Finder</button><button class="nav" data-nav="centers">Service Centers</button><button class="nav" data-nav="all">All Information</button><button class="nav" data-nav="dqm">DQM Messages</button>
 </nav><button class="menu" id="menu" aria-label="Open menu">☰</button>
 </header>
+<aside class="developer-contact" aria-label="Developer contact">
+ <div class="developer-avatar" aria-hidden="true">MR</div>
+ <div class="developer-details">
+  <span class="developer-label">DEVELOPER · CONTACT</span>
+  <strong class="developer-name">Mahfuzur Rahman</strong>
+  <span class="developer-note">Have a question or suggestion? Let’s connect.</span>
+  <a class="developer-mail" href="mailto:rahmahmahfuzur636@gmail.com">rahmahmahfuzur636@gmail.com</a>
+ </div>
+ <a class="developer-contact-btn" href="mailto:rahmahmahfuzur636@gmail.com">Contact Developer ↗</a>
+</aside>
 <main>
 <div id="loadError" class="load-error"></div>
 <section id="home" class="welcome">
