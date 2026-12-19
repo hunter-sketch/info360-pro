@@ -1,105 +1,55 @@
 <!doctype html>
-<html lang="en">
+<html lang="bn">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#081426">
-<meta name="description" content="Singer Info — product model, warranty, service and DQM message finder.">
-<title>Singer Info | Product & Warranty Finder</title>
-<link rel="stylesheet" href="assets/style.css?v=20261218-19">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#07152b">
+<meta name="description" content="Singer Info is being improved. A better product and service information experience is coming soon.">
+<title>Singer Info — Under Development</title>
+<style>
+:root{color-scheme:dark;--ink:#edf5ff;--muted:#9eb0ca;--cyan:#5ee7f5;--blue:#6b8cff;--line:rgba(185,211,255,.15)}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:radial-gradient(ellipse at 15% 10%,rgba(46,102,190,.28),transparent 38%),radial-gradient(ellipse at 85% 80%,rgba(0,190,205,.15),transparent 35%),#07152b;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.24;background-image:linear-gradient(rgba(168,198,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(168,198,255,.07) 1px,transparent 1px);background-size:48px 48px;mask-image:linear-gradient(to bottom,#000,transparent 90%)}
+.shell{width:min(1120px,calc(100% - 40px));margin:auto;min-height:100vh;display:flex;flex-direction:column;position:relative;z-index:1}
+header{height:88px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px;color:inherit;text-decoration:none}.mark{height:42px;width:42px;display:grid;place-items:center;border-radius:13px;background:linear-gradient(135deg,#58e5ed,#6687ff);color:#07152b;font-weight:950;font-size:23px;box-shadow:0 8px 30px #48d8e733}.brand b{display:block;font-size:18px;letter-spacing:-.5px}.brand small{display:block;color:#91a5c1;font-size:9px;letter-spacing:2px;margin-top:3px}.top-tag{font-size:11px;color:#c1d2eb;border:1px solid var(--line);padding:9px 13px;border-radius:99px;background:#ffffff08}
+main{flex:1;display:grid;grid-template-columns:1.1fr .9fr;align-items:center;gap:48px;padding:64px 0 76px}
+.eyebrow{display:inline-flex;align-items:center;gap:9px;color:#9feaf0;font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase}.dot{height:7px;width:7px;border-radius:50%;background:#5ee7c1;box-shadow:0 0 0 5px #5ee7c11c;animation:pulse 1.8s infinite}
+h1{font-size:clamp(42px,6vw,72px);line-height:1.04;letter-spacing:-3.5px;margin:24px 0 18px;max-width:680px}h1 span{display:block;background:linear-gradient(90deg,#6fe7ee,#8aa6ff 70%,#c5a4ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:17px;line-height:1.8;color:#aebed4;max-width:590px;margin:0}.bn{font-size:15px;color:#d8e5f5;margin:17px 0 0;line-height:1.8}
+.status{margin-top:34px;display:inline-flex;align-items:center;gap:10px;padding:12px 16px;border-radius:12px;border:1px solid #6fe7ee3d;background:linear-gradient(120deg,#5ee7f510,#8aa6ff0d);color:#dffcff;font-size:12px;font-weight:800;letter-spacing:1.3px}.status svg{width:17px;height:17px}
+.art{position:relative;min-height:410px;display:grid;place-items:center}.halo{position:absolute;width:min(390px,90%);aspect-ratio:1;border-radius:50%;border:1px solid #8caeff24;box-shadow:0 0 90px #407be51a,inset 0 0 80px #407be512}.halo:before,.halo:after{content:"";position:absolute;border:1px solid #8caeff20;border-radius:50%;inset:28px}.halo:after{inset:60px}
+.core{position:relative;width:210px;height:210px;border-radius:42px;transform:rotate(-12deg);background:linear-gradient(145deg,#1b3b65,#102846 60%,#0b203a);border:1px solid #a8d8ff35;box-shadow:0 35px 90px #0008,0 0 60px #55dfe51b,inset 0 1px #ffffff2a;display:grid;place-items:center;animation:float 5s ease-in-out infinite}.core:before{content:"";position:absolute;inset:12px;border:1px solid #9edaff1c;border-radius:32px}.core span{font-size:104px;font-weight:950;letter-spacing:-10px;transform:rotate(12deg);background:linear-gradient(140deg,#6be8ee,#7895ff 75%);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 15px 35px #50dce522}
+.orbit{position:absolute;width:12px;height:12px;border-radius:50%;background:#6fe7ee;box-shadow:0 0 24px #6fe7ee}.o1{top:15%;left:23%}.o2{right:12%;top:37%;width:8px;height:8px;background:#9d9aff}.o3{bottom:15%;left:28%;width:7px;height:7px;background:#8daaff}
+.info{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:6px}.info article{border:1px solid var(--line);border-radius:16px;padding:19px 20px;background:linear-gradient(145deg,#ffffff0b,#ffffff04);backdrop-filter:blur(8px)}.info b{display:block;font-size:13px;margin-bottom:7px}.info p{margin:0;color:#91a5c1;font-size:12px;line-height:1.6}.mini{color:#6fe7ee;font-size:11px;letter-spacing:1.4px;font-weight:800;margin-bottom:11px}
+footer{padding:22px 0 26px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:20px;color:#778ba8;font-size:11px}footer b{color:#b9cce5;font-weight:700}
+@keyframes float{0%,100%{transform:rotate(-12deg) translateY(0)}50%{transform:rotate(-8deg) translateY(-13px)}}@keyframes pulse{50%{box-shadow:0 0 0 9px #5ee7c108;opacity:.7}}
+@media(max-width:760px){.shell{width:min(100% - 32px,560px)}header{height:72px}.top-tag{font-size:9px;padding:8px 10px}main{grid-template-columns:1fr;gap:8px;padding:56px 0 42px}h1{letter-spacing:-2px}.lead{font-size:15px}.art{min-height:290px;grid-row:2}.halo{width:270px}.core{width:150px;height:150px;border-radius:32px}.core span{font-size:78px}.info{grid-template-columns:1fr;margin-top:0}.info article{padding:16px 18px}footer{flex-direction:column;gap:8px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;scroll-behavior:auto!important}}
+</style>
 </head>
 <body>
-<header class="top">
-<a class="brand" href="#" data-nav="dashboard" aria-label="Singer Info home"><span class="brandmark">S</span><span><b>Singer <em>Info</em></b><small>PRODUCT & SERVICE PORTAL</small></span></a>
-<nav id="nav">
-<button class="nav active" data-nav="dashboard">Dashboard</button><button class="nav" data-nav="models">Model Finder</button><button class="nav" data-nav="warranty">Warranty Finder</button><button class="nav" data-nav="centers">Service Centers</button><button class="nav" data-nav="all">All Information</button><button class="nav" data-nav="dqm">DQM Messages</button>
-</nav><button class="menu" id="menu" aria-label="Open menu">☰</button>
+<div class="shell">
+<header>
+<a class="brand" href="#" aria-label="Singer Info"><span class="mark">S</span><span><b>Singer Info</b><small>PRODUCT &amp; SERVICE PORTAL</small></span></a>
+<span class="top-tag">A BETTER EXPERIENCE IS ON THE WAY</span>
 </header>
 <main>
-<div id="loadError" class="load-error"></div>
-<section id="home" class="welcome">
-<div class="hero">
-<div class="eyebrow">SINGER INFORMATION WORKSPACE</div>
-<h1>Welcome to <span>Singer Info</span></h1>
-<p>Find product models, check warranty coverage, explore service information and quickly copy DQM messages — all in one simple workspace.</p>
-<div class="searchwrap"><input id="globalSearch" placeholder="Search model, SKU, material or marketing code..." autocomplete="off"><button id="searchBtn">Search ↗</button><div id="suggestions" class="suggestions hidden"></div></div>
-<div class="hero-foot">Fast search · Clear information · Easy warranty checking</div>
-</div>
-<div class="section-title"><div><small>YOUR WORKSPACE</small><h2>Quick access</h2></div><span>Choose a section to get started</span></div>
-<div class="tiles">
-<button class="tile tblue" data-nav="models"><i>⌕</i><b>Model Finder</b><small>Search model, SKU & product</small><strong id="modelCount">Loading…</strong></button>
-<button class="tile tviolet" data-nav="warranty"><i>◷</i><b>Warranty Finder</b><small>Check product warranty & expiry</small><strong id="warrantyCount">Loading…</strong></button>
-<button class="tile tgreen" data-nav="centers"><i>⌖</i><b>Service Centers</b><small>Find service locations</small><strong id="centerCount">Loading…</strong></button>
-<button class="tile tnavy" data-nav="all"><i>✦</i><b>All Information</b><small>Search across available sections</small><strong>Explore database</strong></button>
-<button class="tile tdqm" data-nav="dqm"><i>✉</i><b>DQM Messages</b><small>Search Bangla & English messages</small><strong id="dqmCountTile">Loading…</strong></button>
-</div>
-<div class="section-title maintenance-access-title"><div><small>NEW INFORMATION SECTIONS</small><h2>Shop & Service Information</h2></div><span>New dedicated dashboard shortcuts</span></div>
-<div id="maintenanceQuickAccess" class="tiles maintenance-tiles">
-<button class="tile tgreen" data-nav="service-charge"><i>৳</i><b>Service Charge</b><small>View service charge information</small><strong>Under Development</strong></button>
-<button class="tile tviolet" data-nav="shop-address"><i>⌖</i><b>Shop Address</b><small>View shop location information</small><strong>Under Development</strong></button>
-<button class="tile tblue" data-nav="shop-codes"><i>⌗</i><b>Shop Codes</b><small>View shop code information</small><strong>Under Development</strong></button>
-</div>
+<section>
+<div class="eyebrow"><i class="dot"></i> We’re building something better</div>
+<h1>Something better<br><span>is in the making.</span></h1>
+<p class="lead">Singer Info is getting a major upgrade. We’re working behind the scenes to make product, warranty and service information clearer, faster and easier to use.</p>
+<p class="bn">ওয়েবসাইটটি আরও সুন্দর, দ্রুত ও নির্ভুলভাবে সাজানোর কাজ চলছে। সম্পূর্ণ প্রস্তুত হলেই আবার সবার জন্য উন্মুক্ত করা হবে।</p>
+<div class="status"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="9"/></svg> UNDER DEVELOPMENT</div>
 </section>
-<section id="workspace" class="hidden">
-<div class="crumb"><span>SINGER INFO</span> / <b id="sectionName">Model Finder</b></div>
-<div class="section-title"><div><small>SEARCH WORKSPACE</small><h2 id="sectionTitle">Model Finder</h2></div><button class="back" id="back">← Dashboard</button></div>
-<div class="toolbar"><div class="fieldsearch"><span>⌕</span><input id="sectionSearch" placeholder="Start typing to search..."><button id="clear" aria-label="Clear search">×</button></div><span id="count" class="count"></span></div>
-<div id="filters" class="filters"></div><div id="modelPanel" class="modelpanel hidden"></div><div id="results" class="results"></div><div id="pagination"></div>
-</section>
-<section id="maintenanceWorkspace" class="hidden">
- <div class="crumb"><span>SINGER INFO</span> / <b id="maintenanceSectionName">Information Update</b></div>
- <div class="maintenance-card">
-  <div class="maintenance-icon" aria-hidden="true">⚙</div>
-  <div class="maintenance-eyebrow">INFORMATION UPDATE IN PROGRESS</div>
-  <h2>এই পেজে বর্তমানে কাজ চলছে</h2>
-  <p>আমরা তথ্যগুলো যাচাই ও আপডেট করার কাজ করছি।</p>
-  <div class="maintenance-divider"></div>
-  <h3>শীঘ্রই ফিরে আসছে আরও সম্পূর্ণ তথ্য!</h3>
-  <p>আপডেট সম্পন্ন হলে আপনি এই পেজে নির্ভুল, সম্পূর্ণ ও হালনাগাদ তথ্য দেখতে পাবেন।</p>
-  <span class="maintenance-status">UNDER DEVELOPMENT</span>
-  <button class="back maintenance-back" onclick="document.querySelector('[data-nav=dashboard]').click()">← Dashboard</button>
- </div>
-</section>
-<section id="dqmWorkspace" class="hidden">
-<div class="crumb"><span>SINGER INFO</span> / <b>DQM Messages</b></div>
-<div class="section-title"><div><small>MESSAGE WORKSPACE</small><h2>DQM Message Finder</h2></div><button class="back" onclick="document.querySelector('[data-nav=dashboard]').click()">← Dashboard</button></div>
-<p class="muted">Search the original DQM message text. You can type the beginning, a middle phrase or any matching word.</p>
-<div class="dqm-toolbar"><input id="dqmSearch" placeholder="Type first words or any part of a message..." autocomplete="off"><select id="dqmCategory"><option value="">All DQM sections</option><option>Message Template</option><option>Raw Deta</option><option>Wrap-up</option><option>AC</option></select><button id="dqmClear">Clear</button><span id="dqmCount" class="count">Loading…</span></div>
-<div id="dqmResults" class="results"></div><div id="dqmPagination"></div>
+<div class="art" aria-hidden="true"><div class="halo"></div><div class="core"><span>S</span></div><i class="orbit o1"></i><i class="orbit o2"></i><i class="orbit o3"></i></div>
+<section class="info">
+<article><div class="mini">01 / IMPROVING</div><b>Product &amp; Model Finder</b><p>Making product information easier to find and understand.</p></article>
+<article><div class="mini">02 / UPDATING</div><b>Warranty Information</b><p>Organising warranty details for clearer, more reliable results.</p></article>
+<article><div class="mini">03 / EXPANDING</div><b>Service &amp; Support</b><p>Preparing more useful service information and tools.</p></article>
 </section>
 </main>
-<footer class="site-footer">
-  <div class="footer-wrap">
-    <div class="footer-top">
-      <div class="footer-brand">
-        <div class="footer-brandline">
-          <span class="footer-mark">S</span>
-          <span><b>Singer Info</b><small>PRODUCT &amp; SERVICE PORTAL</small></span>
-        </div>
-      </div>
-      <div class="footer-actions">
-        <a class="footer-email" href="mailto:huntercrypto51@gmail.com"><span>✉</span> huntercrypto51@gmail.com</a>
-        <div class="footer-admin"><span>♙</span><b>Admin Login</b><small>Coming soon</small></div>
-      </div>
-    </div>
-    <div class="footer-bottom">
-      <span>© 2026 Mahfuzur Rahman. All Rights Reserved.</span>
-      <span>Designed &amp; Developed by <b>TEAM-HUNTER</b></span>
-    </div>
-  </div>
-</footer>
-
-<div id="adminModal" class="admin-modal hidden" role="dialog" aria-modal="true" aria-labelledby="adminTitle">
- <div class="admin-dialog">
-  <div class="admin-head"><div><small>SINGER INFO SECURE ACCESS</small><h2 id="adminTitle">Admin Login</h2></div><button id="adminClose" type="button" aria-label="Close">×</button></div>
-  <div id="adminLogin" class="admin-login"><label>Email address<input id="adminEmail" type="email" name="manual-admin-email" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Enter your Gmail address"></label><label>Password<input id="adminPassword" type="password" name="manual-admin-password" autocomplete="new-password" placeholder="Enter your password"></label><button id="adminSignIn" type="button">Sign in securely</button><p id="adminMessage" role="status"></p></div>
-  <div id="adminPanel" class="hidden">
-   <div class="admin-toolbar"><div class="admin-account-wrap"><button id="adminAccountToggle" type="button" class="admin-account"><span class="admin-online-dot"></span><span id="adminWelcome">Logged in as Administrator</span><span>▾</span></button><div id="adminAccountMenu" class="admin-account-menu hidden"><button id="adminProfileOpen" type="button">Edit profile / password</button><button id="adminSignOut" type="button">Sign out</button></div></div></div>
-   <div class="admin-controls"><select id="adminType"><option value="model">Models</option><option value="warranty">Warranty</option><option value="sheet_row">Other database rows</option><option value="dqm">DQM messages</option></select><input id="adminSearch" placeholder="Search records..."><button id="adminAdd" type="button">+ Add record</button><button id="adminExport" type="button" class="admin-secondary">Export CSV</button><label class="admin-import">Import CSV<input id="adminImport" type="file" accept=".csv,text/csv"></label></div>
-   <p class="admin-hint">Select a record and use the easy form editor. Changes are saved to the live database.</p><div id="adminEditModal" class="admin-submodal hidden"><div class="admin-subdialog"><div class="admin-subhead"><div><small>RECORD EDITOR</small><h3 id="adminEditTitle">Edit record</h3></div><button type="button" id="adminEditClose" aria-label="Close">×</button></div><form id="adminEditForm"><div id="adminEditFields" class="admin-edit-fields"></div><div class="admin-form-actions"><button type="button" class="admin-secondary" id="adminEditCancel">Cancel</button><button type="submit">Save changes</button></div><p id="adminEditMessage" role="status"></p></form></div></div><div id="adminProfileModal" class="admin-submodal hidden"><div class="admin-subdialog admin-profile-dialog"><div class="admin-subhead"><div><small>ACCOUNT SETTINGS</small><h3>Edit profile</h3></div><button type="button" id="adminProfileClose" aria-label="Close">×</button></div><form id="adminProfileForm"><label>Display name<input id="adminDisplayName" type="text" placeholder="Admin"></label><label>New password <small>(optional)</small><input id="adminNewPassword" type="password" minlength="8" placeholder="Leave blank to keep current password"></label><div class="admin-form-actions"><button type="button" class="admin-secondary" id="adminProfileCancel">Cancel</button><button type="submit">Save profile</button></div><p id="adminProfileMessage" role="status"></p></form></div></div>
-   <div id="adminRecords" class="admin-records">Loading records…</div><div class="admin-pagination"><button id="adminPrev" class="admin-secondary">Previous</button><span id="adminPage"></span><button id="adminNext" class="admin-secondary">Next</button></div>
-  </div>
- </div>
+<footer><span>© 2026 <b>Singer Info</b>. All rights reserved.</span><span>Designed &amp; developed by <b>TEAM-HUNTER</b></span></footer>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="assets/app.js?v=20261218-20"></script>
-</body></html>
+</body>
+</html>
