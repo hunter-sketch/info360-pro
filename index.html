@@ -56,13 +56,37 @@ h1 span{background-size:200% 100%;animation:gradient-flow 5s ease-in-out infinit
 @keyframes card-rise{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:760px){.shell{width:min(100% - 32px,560px)}header{height:72px}.top-tag{font-size:9px;padding:8px 10px}main{grid-template-columns:1fr;gap:8px;padding:56px 0 42px}h1{font-size:clamp(38px,10vw,52px);letter-spacing:-1.8px;line-height:1.12;margin-top:20px}.lead{font-size:15px}.art{min-height:290px;grid-row:2}.halo{width:270px}.core{width:150px;height:150px;border-radius:32px}.core span{font-size:78px}.info{grid-template-columns:1fr;margin-top:0}.info article{padding:16px 18px}footer{flex-direction:column;gap:8px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;scroll-behavior:auto!important}}
+
+/* Quick light / dark theme switch */
+.header-actions{display:flex;align-items:center;gap:10px}
+.theme-toggle{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:38px;padding:0 13px;border:1px solid var(--line);border-radius:99px;background:#ffffff0b;color:var(--ink);font:inherit;font-size:11px;font-weight:700;cursor:pointer;transition:background .2s ease,border-color .2s ease,transform .2s ease}
+.theme-toggle:hover{transform:translateY(-1px);border-color:#6fe7ee88;background:#6fe7ee18}
+.theme-icon{font-size:15px;line-height:1}
+body[data-theme="light"]{color-scheme:light;--ink:#17263d;--muted:#52647e;--line:rgba(41,72,115,.16);background:radial-gradient(ellipse at 15% 10%,rgba(94,160,235,.22),transparent 38%),radial-gradient(ellipse at 85% 80%,rgba(0,190,205,.12),transparent 35%),#f3f7fd;color:var(--ink)}
+body[data-theme="light"]:before{opacity:.42;background-image:linear-gradient(rgba(48,88,145,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(48,88,145,.055) 1px,transparent 1px)}
+body[data-theme="light"] .brand small{color:#657995}
+body[data-theme="light"] .top-tag{color:#536783;background:#ffffffa8}
+body[data-theme="light"] .theme-toggle{background:#ffffffbd;color:#203550;box-shadow:0 4px 18px #294a7610}
+body[data-theme="light"] .eyebrow{color:#167b91}
+body[data-theme="light"] .lead{color:#536782}
+body[data-theme="light"] .bn{color:#344b68}
+body[data-theme="light"] .status{color:#176477;background:linear-gradient(120deg,#5ee7f51c,#8aa6ff16);border-color:#2999aa55}
+body[data-theme="light"] .halo{border-color:#4778b52b;box-shadow:0 0 90px #407be51a,inset 0 0 80px #407be512}
+body[data-theme="light"] .core{background:linear-gradient(145deg,#e6f3ff,#c9dcf5 60%,#b8cce9);border-color:#7199c966;box-shadow:0 35px 70px #294a7622,0 0 60px #55bfe51b,inset 0 1px #ffffff}
+body[data-theme="light"] .core:before{border-color:#4779ad35}
+body[data-theme="light"] .info article{background:linear-gradient(145deg,#ffffffd9,#f9fbffb8);box-shadow:0 12px 34px #294a760c}
+body[data-theme="light"] .info p{color:#657995}
+body[data-theme="light"] footer{color:#657995}
+body[data-theme="light"] footer b{color:#314967}
+@media(max-width:760px){.header-actions{gap:7px}.top-tag{display:none}.theme-toggle{min-height:36px;padding:0 11px}.theme-label{font-size:10px}}
+@media(prefers-reduced-motion:reduce){.theme-toggle{transition:none}}
 </style>
 </head>
 <body>
 <div class="shell">
 <header>
 <a class="brand" href="#" aria-label="Singer Info"><span class="mark">S</span><span><b>Singer Info</b><small>PRODUCT &amp; SERVICE PORTAL</small></span></a>
-<span class="top-tag">A BETTER EXPERIENCE IS ON THE WAY</span>
+<div class="header-actions"><span class="top-tag">A BETTER EXPERIENCE IS ON THE WAY</span><button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to light theme" title="Switch theme"><span class="theme-icon" aria-hidden="true">☀</span><span class="theme-label">Light mode</span></button></div>
 </header>
 <main>
 <section>
@@ -81,5 +105,32 @@ h1 span{background-size:200% 100%;animation:gradient-flow 5s ease-in-out infinit
 </main>
 <footer><span>© 2026 <b>Singer Info</b>. All rights reserved.</span><span>Designed &amp; developed by <b>TEAM-HUNTER</b></span></footer>
 </div>
+
+<script>
+(() => {
+  const button = document.getElementById('themeToggle');
+  if (!button) return;
+  const icon = button.querySelector('.theme-icon');
+  const label = button.querySelector('.theme-label');
+  const meta = document.querySelector('meta[name="theme-color"]');
+  const saved = (() => { try { return localStorage.getItem('singer-info-theme'); } catch (_) { return null; } })();
+  const initial = saved === 'light' ? 'light' : 'dark';
+  function applyTheme(theme) {
+    document.body.dataset.theme = theme;
+    const isLight = theme === 'light';
+    icon.textContent = isLight ? '☾' : '☀';
+    label.textContent = isLight ? 'Dark mode' : 'Light mode';
+    button.setAttribute('aria-label', isLight ? 'Switch to dark theme' : 'Switch to light theme');
+    button.setAttribute('aria-pressed', String(isLight));
+    if (meta) meta.setAttribute('content', isLight ? '#f3f7fd' : '#07152b');
+  }
+  applyTheme(initial);
+  button.addEventListener('click', () => {
+    const next = document.body.dataset.theme === 'light' ? 'dark' : 'light';
+    applyTheme(next);
+    try { localStorage.setItem('singer-info-theme', next); } catch (_) {}
+  });
+})();
+</script>
 </body>
 </html>
